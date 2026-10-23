@@ -1,0 +1,71 @@
+{
+  "problem": {
+    "name": "two-dimensional anisotropic scalar Burgers equation",
+    "domain": "periodic unit square",
+    "alpha": 0.5
+  },
+  "reference_data": {
+    "grid": [128, 128],
+    "number_of_graph_nodes": 1024,
+    "number_of_snapshots": 64,
+    "reference_solver": "WENO5 with Lax-Friedrichs flux splitting and SSP-RK3",
+    "solver_cfl": 0.25,
+    "training_snapshot_cfl": 0.55,
+    "larger_step_snapshot_cfl": 0.85,
+    "initial_condition_maximum_wavenumber": 5,
+    "point_jitter_in_lattice_spacings": 0.35,
+    "trajectory_split": {
+      "train": 28,
+      "validation": 4,
+      "in_distribution_evaluation": 8,
+      "larger_step_evaluation": 8
+    }
+  },
+  "graph_settings": {
+    "seeds": [42, 43, 44],
+    "knn": [4, 6],
+    "symmetrized": true,
+    "periodic_minimum_image": true
+  },
+  "models": {
+    "public_names": [
+      "raw_no_cfl",
+      "raw_abs_cfl",
+      "geometry_no_cfl",
+      "geometry_abs_cfl",
+      "flux_no_cfl",
+      "flux_abs_cfl"
+    ],
+    "preferred_model": "geometry_abs_cfl",
+    "node_features": ["state", "alpha", "log(snapshot_interval)"],
+    "edge_features": {
+      "raw_no_cfl": ["source_state", "destination_state", "displacement_x", "displacement_y", "edge_length"],
+      "raw_abs_cfl": ["source_state", "destination_state", "displacement_x", "displacement_y", "edge_length", "edge_local_cfl_magnitude"],
+      "geometry_no_cfl": ["source_state", "destination_state", "unit_direction_x", "unit_direction_y", "edge_length"],
+      "geometry_abs_cfl": ["source_state", "destination_state", "unit_direction_x", "unit_direction_y", "edge_length", "edge_local_cfl_magnitude"],
+      "flux_no_cfl": ["edge_average_state", "state_jump", "unit_direction_x", "unit_direction_y", "edge_length", "projected_characteristic_speed", "maximum_endpoint_wave_speed"],
+      "flux_abs_cfl": ["edge_average_state", "state_jump", "unit_direction_x", "unit_direction_y", "edge_length", "projected_characteristic_speed", "maximum_endpoint_wave_speed", "edge_local_cfl_magnitude"]
+    },
+    "hidden_dimension": 64,
+    "message_passing_steps": 4,
+    "mlp_layers": 2,
+    "aggregation": "mean",
+    "dropout": 0.0
+  },
+  "training": {
+    "epochs": 120,
+    "objective": "one-step mean-squared error",
+    "optimizer": "AdamW",
+    "learning_rate": 0.001,
+    "weight_decay": 0.00001,
+    "gradient_norm_clip": 1.0,
+    "batch_size": 1,
+    "validation_rollout_steps": 8,
+    "checkpoint_selection_metric": "validation one-step MSE + validation 8-step rollout MSE"
+  },
+  "evaluation": {
+    "autoregressive_rollout_steps": 30,
+    "primary_metric": "final-step MSE",
+    "secondary_metric": "average rollout MSE"
+  }
+}

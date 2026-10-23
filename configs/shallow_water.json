@@ -1,0 +1,53 @@
+{
+  "purpose": "Coupled two-dimensional shallow-water extension",
+  "reported_regime": "shock_dominated",
+  "reference_solver": "componentwise_weno5_global_lax_friedrichs_ssprk3",
+  "reference_grid": [128, 128],
+  "solver_cfl": 0.25,
+  "snapshot_cfl_train": 0.55,
+  "snapshot_cfl_evaluation": [0.85, 1.0, 1.2],
+  "graph_nodes": 1024,
+  "graph_lattice": [32, 32],
+  "graph_jitter_in_lattice_spacings": 0.35,
+  "knn": [4, 6],
+  "seeds": [42, 43, 44],
+  "trajectory_frames": 64,
+  "rollout_steps": 30,
+  "splits": {
+    "train": 28,
+    "validation": 4,
+    "probe": 8,
+    "each_evaluation_cfl": 8
+  },
+  "models": [
+    "raw_no_cfl",
+    "raw_abs_cfl",
+    "geometry_no_cfl",
+    "geometry_abs_cfl",
+    "flux_no_cfl",
+    "flux_abs_cfl"
+  ],
+  "message_passing_depths": [4],
+  "matched_meshgraphnet_style_baseline": {
+    "model": "mgn_style",
+    "message_passing_depth": 4,
+    "edge_features": ["relative_displacement", "edge_distance"],
+    "claim_scope": "same-backbone style baseline, not an official-code reproduction"
+  },
+  "receptive_field_comparison": {
+    "models": ["geometry_no_cfl", "geometry_abs_cfl"],
+    "message_passing_depths": [1, 2, 4, 6],
+    "knn": [6],
+    "claim_scope": "matched comparison motivated by Ref. [21], not a direct reproduction"
+  },
+  "epochs": 120,
+  "hidden_dimension": 64,
+  "aggregation": "mean",
+  "optimizer": "AdamW",
+  "learning_rate": 0.001,
+  "learning_rate_schedule": "constant",
+  "weight_decay": 0.00001,
+  "gradient_norm_clipping": 1.0,
+  "validation_rollout_horizon": 8,
+  "checkpoint_selection": "validation_one_step_mse_plus_validation_8_step_rollout_mse"
+}

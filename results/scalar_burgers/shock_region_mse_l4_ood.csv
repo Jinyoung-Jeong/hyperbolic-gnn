@@ -1,0 +1,7 @@
+"model","shock_region_mse_mean","shock_region_mse_std","n_settings"
+"Geometry-organized + |CFL|","0.230969","0.054941","6"
+"Raw-edge + |CFL|","0.239351","0.055191","6"
+"Flux-organized + |CFL|","0.240193","0.040135","6"
+"Raw-edge no CFL","0.245691","0.055906","6"
+"Geometry-organized no CFL","0.250910","0.052539","6"
+"Flux-organized no CFL","0.272157","0.054937","6"

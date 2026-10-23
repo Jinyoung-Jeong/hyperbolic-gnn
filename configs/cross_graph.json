@@ -1,0 +1,14 @@
+{
+  "data_seeds": [42, 43, 44],
+  "knn": [4, 6],
+  "models": ["geometry_no_cfl", "geometry_abs_cfl"],
+  "message_passing_steps": 4,
+  "training_nodes": 1024,
+  "target_nodes": [576, 1024, 2304],
+  "target_graph_seed_offset": 100000,
+  "trajectory_indices": [40, 41, 42, 43, 44, 45, 46, 47],
+  "split": "probe_ood",
+  "snapshot_cfl": 0.85,
+  "rollout_steps": 30,
+  "reference_replay_atol": 0.000002
+}

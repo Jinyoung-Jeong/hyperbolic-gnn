@@ -1,0 +1,27 @@
+benchmark,comparison,metric,value,unit,n_settings,source
+scalar_burgers,Raw-edge no CFL,mean final-step MSE,0.031093763,MSE,6,scalar_burgers/rollout_summary.csv
+scalar_burgers,Raw-edge + |CFL|,mean final-step MSE,0.0303965579,MSE,6,scalar_burgers/rollout_summary.csv
+scalar_burgers,Raw-edge: + |CFL| vs no CFL,mean paired final-step MSE reduction,2.79082151,percent,6,scalar_burgers/rollout_summary.csv
+scalar_burgers,Geometry-organized no CFL,mean final-step MSE,0.0313256484,MSE,6,scalar_burgers/rollout_summary.csv
+scalar_burgers,Geometry-organized + |CFL|,mean final-step MSE,0.0280819568,MSE,6,scalar_burgers/rollout_summary.csv
+scalar_burgers,Geometry-organized: + |CFL| vs no CFL,mean paired final-step MSE reduction,10.4214104,percent,6,scalar_burgers/rollout_summary.csv
+scalar_burgers,Flux-organized no CFL,mean final-step MSE,0.034865384,MSE,6,scalar_burgers/rollout_summary.csv
+scalar_burgers,Flux-organized + |CFL|,mean final-step MSE,0.0296396396,MSE,6,scalar_burgers/rollout_summary.csv
+scalar_burgers,Flux-organized: + |CFL| vs no CFL,mean paired final-step MSE reduction,14.375592,percent,6,scalar_burgers/rollout_summary.csv
+scalar_burgers,Geometry-organized gain minus Raw-edge gain,mean paired interaction,7.63058891,percentage points,6,scalar_burgers/rollout_summary.csv
+scalar_burgers,Flux-organized gain minus Raw-edge gain,mean paired interaction,11.5847705,percentage points,6,scalar_burgers/rollout_summary.csv
+scalar_burgers,Geometry-organized: highest-|CFL| edge decile intervention,final-step MSE increase,101,percent,6,scalar_burgers/intervention_summary.csv
+scalar_burgers,Geometry-organized: size-matched random-edge intervention,final-step MSE increase,5.3,percent,6,scalar_burgers/intervention_summary.csv
+scalar_burgers,Flux-organized: highest-|CFL| edge decile intervention,final-step MSE increase,128.2,percent,6,scalar_burgers/intervention_summary.csv
+scalar_burgers,Flux-organized: size-matched random-edge intervention,final-step MSE increase,6.4,percent,6,scalar_burgers/intervention_summary.csv
+scalar_burgers,Geometry-organized training-seed repetitions,mean paired final-step MSE reduction,12.8967192,percent,6,training_seed_robustness/setting_summary.csv
+scalar_burgers,Geometry-organized training-seed repetitions,two-sided exact sign-test p-value,0.03125,p-value,6,training_seed_robustness/setting_summary.csv
+shallow_water,Geometry-organized no CFL,mean final-step MSE,0.0158092923,MSE,6,shallow_water/model_summary_L4_ood_cfl_085.csv
+shallow_water,Geometry-organized + |CFL|,mean final-step MSE,0.00707761827,MSE,6,shallow_water/model_summary_L4_ood_cfl_085.csv
+shallow_water,Geometry-organized: + |CFL| vs no CFL,mean final-step MSE reduction,55.2312769,percent,6,shallow_water/model_summary_L4_ood_cfl_085.csv
+shallow_water,Geometry-organized + |CFL| vs MeshGraphNet-style,mean final-step MSE reduction,79.5845351,percent,6,shallow_water/model_summary_L4_ood_cfl_085.csv
+shallow_water,Geometry-organized: + |CFL| vs no CFL,mean water-depth overshoot reduction,75.7908981,percent,6,shallow_water/model_summary_L4_ood_cfl_085.csv
+scalar_burgers,Geometry-organized frozen checkpoints: original_1024,mean paired final-step MSE reduction,10.4214087,percent,6,cross_graph/cross_graph_summary.csv
+scalar_burgers,Geometry-organized frozen checkpoints: unseen_576,mean paired final-step MSE reduction,12.1132743,percent,6,cross_graph/cross_graph_summary.csv
+scalar_burgers,Geometry-organized frozen checkpoints: unseen_1024,mean paired final-step MSE reduction,13.0539551,percent,6,cross_graph/cross_graph_summary.csv
+scalar_burgers,Geometry-organized frozen checkpoints: unseen_2304,mean paired final-step MSE reduction,21.0757362,percent,6,cross_graph/cross_graph_summary.csv
