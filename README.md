@@ -194,6 +194,5 @@ evaluation on an available device. No GPU index is hard-coded.
 
 ## Citation and license
 
-Citation metadata are provided in `CITATION.cff`. A public-use license has not
-yet been selected; see `LICENSE`. The authors must approve the license before
-the repository is made public.
+Citation metadata are provided in `CITATION.cff`. The source code is released
+under the [MIT License](LICENSE).

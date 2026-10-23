@@ -7,6 +7,7 @@ name = "hyperbolic-gnn"
 version = "0.1.0"
 description = "CFL-aware edge design for graph neural solvers of hyperbolic transport"
 readme = "README.md"
+license = {file = "LICENSE"}
 requires-python = ">=3.11"
 dependencies = [
   "numpy>=1.26",

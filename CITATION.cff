@@ -2,6 +2,7 @@ cff-version: 1.2.0
 title: "CFL-aware edge design for graph neural solvers of hyperbolic transport"
 message: "Please cite the accompanying paper if you use this code or data."
 type: software
+license: MIT
 authors:
   - family-names: Jeong
     given-names: Jinyoung
