@@ -1,0 +1,340 @@
+{
+  "convergence": {
+    "scalar": {
+      "grids": [
+        64,
+        192,
+        576
+      ],
+      "final_time": 0.005,
+      "amplitude": 1.0,
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "observed_order_min": 4.144505660141219,
+      "observed_order_max": 4.680540842467454,
+      "observed_order_linf_min": 2.9474404395832767,
+      "observed_order_linf_max": 3.992044382952741,
+      "largest_relative_change_of_grid_sum": 1.500857042790811e-17
+    },
+    "shallow_water": {
+      "grids": [
+        32,
+        96,
+        288
+      ],
+      "final_time": 0.02,
+      "amplitude": 0.25,
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "observed_order_min": 4.790431707835495,
+      "observed_order_max": 4.929501159542954,
+      "observed_order_linf_min": 4.33236995266965,
+      "observed_order_linf_max": 4.740776659773421,
+      "largest_relative_change_of_grid_sum": 3.157967714489334e-15,
+      "minimum_depth": 0.8466480114022966
+    }
+  },
+  "cases": {
+    "scalar": [
+      {
+        "seed": 42,
+        "grids": [
+          {
+            "resolution": 64,
+            "time_steps": 5,
+            "finite": true,
+            "relative_change_of_grid_sum": 3.655104212788091e-18
+          },
+          {
+            "resolution": 192,
+            "time_steps": 15,
+            "finite": true,
+            "relative_change_of_grid_sum": 1.2619693423793319e-17
+          },
+          {
+            "resolution": 576,
+            "time_steps": 45,
+            "finite": true,
+            "relative_change_of_grid_sum": 1.500857042790811e-17
+          }
+        ],
+        "errors": [
+          {
+            "coarse": 64,
+            "fine": 192,
+            "l1": 0.0009658485908515595,
+            "l2": 0.0014380367552800084,
+            "linf": 0.008736231826556695
+          },
+          {
+            "coarse": 192,
+            "fine": 576,
+            "l1": 5.956456527160417e-06,
+            "l2": 1.5147405289517164e-05,
+            "linf": 0.00034279751840715633
+          }
+        ],
+        "observed_orders": [
+          {
+            "grids": "64/192/576",
+            "l1": 4.631780815053358,
+            "l2": 4.144505660141219,
+            "linf": 2.9474404395832767
+          }
+        ]
+      },
+      {
+        "seed": 43,
+        "grids": [
+          {
+            "resolution": 64,
+            "time_steps": 6,
+            "finite": true,
+            "relative_change_of_grid_sum": 3.1294042004647024e-18
+          },
+          {
+            "resolution": 192,
+            "time_steps": 16,
+            "finite": true,
+            "relative_change_of_grid_sum": 3.1844039011043052e-18
+          },
+          {
+            "resolution": 576,
+            "time_steps": 46,
+            "finite": true,
+            "relative_change_of_grid_sum": 6.933632989382175e-18
+          }
+        ],
+        "errors": [
+          {
+            "coarse": 64,
+            "fine": 192,
+            "l1": 0.0030990025832555975,
+            "l2": 0.005213826959583868,
+            "linf": 0.03726209757398746
+          },
+          {
+            "coarse": 192,
+            "fine": 576,
+            "l1": 1.984701959852101e-05,
+            "l2": 3.6439006073961376e-05,
+            "linf": 0.0004640642080862012
+          }
+        ],
+        "observed_orders": [
+          {
+            "grids": "64/192/576",
+            "l1": 4.597419666402879,
+            "l2": 4.517908329585226,
+            "linf": 3.992044382952741
+          }
+        ]
+      },
+      {
+        "seed": 44,
+        "grids": [
+          {
+            "resolution": 64,
+            "time_steps": 6,
+            "finite": true,
+            "relative_change_of_grid_sum": 6.558772762328278e-18
+          },
+          {
+            "resolution": 192,
+            "time_steps": 17,
+            "finite": true,
+            "relative_change_of_grid_sum": 2.9444274855848475e-19
+          },
+          {
+            "resolution": 576,
+            "time_steps": 49,
+            "finite": true,
+            "relative_change_of_grid_sum": 6.124502301327912e-18
+          }
+        ],
+        "errors": [
+          {
+            "coarse": 64,
+            "fine": 192,
+            "l1": 0.0020056235492416966,
+            "l2": 0.0031946698586400022,
+            "linf": 0.02575192691337236
+          },
+          {
+            "coarse": 192,
+            "fine": 576,
+            "l1": 1.1723678515008382e-05,
+            "l2": 2.1789392422694357e-05,
+            "linf": 0.00041151854262264087
+          }
+        ],
+        "observed_orders": [
+          {
+            "grids": "64/192/576",
+            "l1": 4.680540842467454,
+            "l2": 4.540105565023133,
+            "linf": 3.7651232353689257
+          }
+        ]
+      }
+    ],
+    "shallow_water": [
+      {
+        "seed": 42,
+        "grids": [
+          {
+            "resolution": 32,
+            "time_steps": 6,
+            "finite": true,
+            "relative_change_of_grid_sum": 4.440892098500626e-16,
+            "minimum_depth": 0.8757544710406067
+          },
+          {
+            "resolution": 96,
+            "time_steps": 17,
+            "finite": true,
+            "relative_change_of_grid_sum": 9.86864910777917e-16,
+            "minimum_depth": 0.8734783841340242
+          },
+          {
+            "resolution": 288,
+            "time_steps": 49,
+            "finite": true,
+            "relative_change_of_grid_sum": 2.982525063684371e-15,
+            "minimum_depth": 0.8732913506250137
+          }
+        ],
+        "errors": [
+          {
+            "coarse": 32,
+            "fine": 96,
+            "l1": 0.00014911442288468975,
+            "l2": 0.00020569718931178193,
+            "linf": 0.0008891080606011929
+          },
+          {
+            "coarse": 96,
+            "fine": 288,
+            "l1": 6.630554874481625e-07,
+            "l2": 9.205041724764932e-07,
+            "linf": 4.864399546279999e-06
+          }
+        ],
+        "observed_orders": [
+          {
+            "grids": "32/96/288",
+            "l1": 4.929501159542954,
+            "l2": 4.923701412978923,
+            "linf": 4.740776659773421
+          }
+        ]
+      },
+      {
+        "seed": 43,
+        "grids": [
+          {
+            "resolution": 32,
+            "time_steps": 6,
+            "finite": true,
+            "relative_change_of_grid_sum": 2.220446049250313e-16,
+            "minimum_depth": 0.8495992194440322
+          },
+          {
+            "resolution": 96,
+            "time_steps": 17,
+            "finite": true,
+            "relative_change_of_grid_sum": 1.1842378929335002e-15,
+            "minimum_depth": 0.8468290545604136
+          },
+          {
+            "resolution": 288,
+            "time_steps": 51,
+            "finite": true,
+            "relative_change_of_grid_sum": 3.157967714489334e-15,
+            "minimum_depth": 0.8466480114022966
+          }
+        ],
+        "errors": [
+          {
+            "coarse": 32,
+            "fine": 96,
+            "l1": 0.00016599541362501656,
+            "l2": 0.00023278915420124488,
+            "linf": 0.0012712982863656297
+          },
+          {
+            "coarse": 96,
+            "fine": 288,
+            "l1": 8.297857417474711e-07,
+            "l2": 1.2059962441973757e-06,
+            "linf": 9.938414885124654e-06
+          }
+        ],
+        "observed_orders": [
+          {
+            "grids": "32/96/288",
+            "l1": 4.822946154755341,
+            "l2": 4.790431707835495,
+            "linf": 4.415922196030891
+          }
+        ]
+      },
+      {
+        "seed": 44,
+        "grids": [
+          {
+            "resolution": 32,
+            "time_steps": 6,
+            "finite": true,
+            "relative_change_of_grid_sum": 2.220446049250313e-16,
+            "minimum_depth": 0.8885034330068207
+          },
+          {
+            "resolution": 96,
+            "time_steps": 17,
+            "finite": true,
+            "relative_change_of_grid_sum": 9.86864910777917e-16,
+            "minimum_depth": 0.8863846242617524
+          },
+          {
+            "resolution": 288,
+            "time_steps": 49,
+            "finite": true,
+            "relative_change_of_grid_sum": 2.982525063684371e-15,
+            "minimum_depth": 0.8861062078229178
+          }
+        ],
+        "errors": [
+          {
+            "coarse": 32,
+            "fine": 96,
+            "l1": 0.0001490569041637164,
+            "l2": 0.00021333006470118442,
+            "linf": 0.001281107625380827
+          },
+          {
+            "coarse": 96,
+            "fine": 288,
+            "l1": 6.910723872369795e-07,
+            "l2": 1.0623233467306364e-06,
+            "linf": 1.0977914107050159e-05
+          }
+        ],
+        "observed_orders": [
+          {
+            "grids": "32/96/288",
+            "l1": 4.891478913070882,
+            "l2": 4.826436290996252,
+            "linf": 4.33236995266965
+          }
+        ]
+      }
+    ]
+  }
+}

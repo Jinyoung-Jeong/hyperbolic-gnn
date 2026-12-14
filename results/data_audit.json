@@ -1,0 +1,296 @@
+{
+  "scalar": {
+    "settings": {
+      "seed42_knn4": {
+        "trajectories": {
+          "train": 28,
+          "val": 4,
+          "probe": 8,
+          "probe_ood": 8,
+          "probe_ood_cfl_100": 8,
+          "probe_ood_cfl_120": 8
+        },
+        "checks": {
+          "split_sizes_match_paper": true,
+          "snapshot_cfl_matches_split": true,
+          "all_states_finite": true,
+          "no_seed_shared_between_splits": true,
+          "no_initial_state_shared_between_splits": true,
+          "seeds_unique_within_split_group": true,
+          "one_graph_per_setting": true,
+          "graph_symmetric": true,
+          "graph_without_self_loops": true,
+          "graph_min_out_degree_at_least_k": true
+        },
+        "problems": []
+      },
+      "seed42_knn6": {
+        "trajectories": {
+          "train": 28,
+          "val": 4,
+          "probe": 8,
+          "probe_ood": 8,
+          "probe_ood_cfl_100": 8,
+          "probe_ood_cfl_120": 8
+        },
+        "checks": {
+          "split_sizes_match_paper": true,
+          "snapshot_cfl_matches_split": true,
+          "all_states_finite": true,
+          "no_seed_shared_between_splits": true,
+          "no_initial_state_shared_between_splits": true,
+          "seeds_unique_within_split_group": true,
+          "one_graph_per_setting": true,
+          "graph_symmetric": true,
+          "graph_without_self_loops": true,
+          "graph_min_out_degree_at_least_k": true
+        },
+        "problems": []
+      },
+      "seed43_knn4": {
+        "trajectories": {
+          "train": 28,
+          "val": 4,
+          "probe": 8,
+          "probe_ood": 8,
+          "probe_ood_cfl_100": 8,
+          "probe_ood_cfl_120": 8
+        },
+        "checks": {
+          "split_sizes_match_paper": true,
+          "snapshot_cfl_matches_split": true,
+          "all_states_finite": true,
+          "no_seed_shared_between_splits": true,
+          "no_initial_state_shared_between_splits": true,
+          "seeds_unique_within_split_group": true,
+          "one_graph_per_setting": true,
+          "graph_symmetric": true,
+          "graph_without_self_loops": true,
+          "graph_min_out_degree_at_least_k": true
+        },
+        "problems": []
+      },
+      "seed43_knn6": {
+        "trajectories": {
+          "train": 28,
+          "val": 4,
+          "probe": 8,
+          "probe_ood": 8,
+          "probe_ood_cfl_100": 8,
+          "probe_ood_cfl_120": 8
+        },
+        "checks": {
+          "split_sizes_match_paper": true,
+          "snapshot_cfl_matches_split": true,
+          "all_states_finite": true,
+          "no_seed_shared_between_splits": true,
+          "no_initial_state_shared_between_splits": true,
+          "seeds_unique_within_split_group": true,
+          "one_graph_per_setting": true,
+          "graph_symmetric": true,
+          "graph_without_self_loops": true,
+          "graph_min_out_degree_at_least_k": true
+        },
+        "problems": []
+      },
+      "seed44_knn4": {
+        "trajectories": {
+          "train": 28,
+          "val": 4,
+          "probe": 8,
+          "probe_ood": 8,
+          "probe_ood_cfl_100": 8,
+          "probe_ood_cfl_120": 8
+        },
+        "checks": {
+          "split_sizes_match_paper": true,
+          "snapshot_cfl_matches_split": true,
+          "all_states_finite": true,
+          "no_seed_shared_between_splits": true,
+          "no_initial_state_shared_between_splits": true,
+          "seeds_unique_within_split_group": true,
+          "one_graph_per_setting": true,
+          "graph_symmetric": true,
+          "graph_without_self_loops": true,
+          "graph_min_out_degree_at_least_k": true
+        },
+        "problems": []
+      },
+      "seed44_knn6": {
+        "trajectories": {
+          "train": 28,
+          "val": 4,
+          "probe": 8,
+          "probe_ood": 8,
+          "probe_ood_cfl_100": 8,
+          "probe_ood_cfl_120": 8
+        },
+        "checks": {
+          "split_sizes_match_paper": true,
+          "snapshot_cfl_matches_split": true,
+          "all_states_finite": true,
+          "no_seed_shared_between_splits": true,
+          "no_initial_state_shared_between_splits": true,
+          "seeds_unique_within_split_group": true,
+          "one_graph_per_setting": true,
+          "graph_symmetric": true,
+          "graph_without_self_loops": true,
+          "graph_min_out_degree_at_least_k": true
+        },
+        "problems": []
+      }
+    },
+    "no_trajectory_seed_shared_between_graph_seeds": true,
+    "passed": true
+  },
+  "shallow_water": {
+    "settings": {
+      "seed42_knn4": {
+        "trajectories": {
+          "train": 28,
+          "val": 4,
+          "probe": 8,
+          "ood_cfl_085": 8,
+          "ood_cfl_100": 8,
+          "ood_cfl_120": 8
+        },
+        "checks": {
+          "split_sizes_match_paper": true,
+          "snapshot_cfl_matches_split": true,
+          "all_states_finite": true,
+          "all_depths_positive": true,
+          "no_seed_shared_between_splits": true,
+          "no_initial_state_shared_between_splits": true,
+          "seeds_unique_within_split_group": true,
+          "one_graph_per_setting": true,
+          "graph_symmetric": true,
+          "graph_without_self_loops": true,
+          "graph_min_out_degree_at_least_k": true
+        },
+        "problems": []
+      },
+      "seed42_knn6": {
+        "trajectories": {
+          "train": 28,
+          "val": 4,
+          "probe": 8,
+          "ood_cfl_085": 8,
+          "ood_cfl_100": 8,
+          "ood_cfl_120": 8
+        },
+        "checks": {
+          "split_sizes_match_paper": true,
+          "snapshot_cfl_matches_split": true,
+          "all_states_finite": true,
+          "all_depths_positive": true,
+          "no_seed_shared_between_splits": true,
+          "no_initial_state_shared_between_splits": true,
+          "seeds_unique_within_split_group": true,
+          "one_graph_per_setting": true,
+          "graph_symmetric": true,
+          "graph_without_self_loops": true,
+          "graph_min_out_degree_at_least_k": true
+        },
+        "problems": []
+      },
+      "seed43_knn4": {
+        "trajectories": {
+          "train": 28,
+          "val": 4,
+          "probe": 8,
+          "ood_cfl_085": 8,
+          "ood_cfl_100": 8,
+          "ood_cfl_120": 8
+        },
+        "checks": {
+          "split_sizes_match_paper": true,
+          "snapshot_cfl_matches_split": true,
+          "all_states_finite": true,
+          "all_depths_positive": true,
+          "no_seed_shared_between_splits": true,
+          "no_initial_state_shared_between_splits": true,
+          "seeds_unique_within_split_group": true,
+          "one_graph_per_setting": true,
+          "graph_symmetric": true,
+          "graph_without_self_loops": true,
+          "graph_min_out_degree_at_least_k": true
+        },
+        "problems": []
+      },
+      "seed43_knn6": {
+        "trajectories": {
+          "train": 28,
+          "val": 4,
+          "probe": 8,
+          "ood_cfl_085": 8,
+          "ood_cfl_100": 8,
+          "ood_cfl_120": 8
+        },
+        "checks": {
+          "split_sizes_match_paper": true,
+          "snapshot_cfl_matches_split": true,
+          "all_states_finite": true,
+          "all_depths_positive": true,
+          "no_seed_shared_between_splits": true,
+          "no_initial_state_shared_between_splits": true,
+          "seeds_unique_within_split_group": true,
+          "one_graph_per_setting": true,
+          "graph_symmetric": true,
+          "graph_without_self_loops": true,
+          "graph_min_out_degree_at_least_k": true
+        },
+        "problems": []
+      },
+      "seed44_knn4": {
+        "trajectories": {
+          "train": 28,
+          "val": 4,
+          "probe": 8,
+          "ood_cfl_085": 8,
+          "ood_cfl_100": 8,
+          "ood_cfl_120": 8
+        },
+        "checks": {
+          "split_sizes_match_paper": true,
+          "snapshot_cfl_matches_split": true,
+          "all_states_finite": true,
+          "all_depths_positive": true,
+          "no_seed_shared_between_splits": true,
+          "no_initial_state_shared_between_splits": true,
+          "seeds_unique_within_split_group": true,
+          "one_graph_per_setting": true,
+          "graph_symmetric": true,
+          "graph_without_self_loops": true,
+          "graph_min_out_degree_at_least_k": true
+        },
+        "problems": []
+      },
+      "seed44_knn6": {
+        "trajectories": {
+          "train": 28,
+          "val": 4,
+          "probe": 8,
+          "ood_cfl_085": 8,
+          "ood_cfl_100": 8,
+          "ood_cfl_120": 8
+        },
+        "checks": {
+          "split_sizes_match_paper": true,
+          "snapshot_cfl_matches_split": true,
+          "all_states_finite": true,
+          "all_depths_positive": true,
+          "no_seed_shared_between_splits": true,
+          "no_initial_state_shared_between_splits": true,
+          "seeds_unique_within_split_group": true,
+          "one_graph_per_setting": true,
+          "graph_symmetric": true,
+          "graph_without_self_loops": true,
+          "graph_min_out_degree_at_least_k": true
+        },
+        "problems": []
+      }
+    },
+    "no_trajectory_seed_shared_between_graph_seeds": true,
+    "passed": true
+  }
+}

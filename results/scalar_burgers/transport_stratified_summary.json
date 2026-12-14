@@ -1,0 +1,50 @@
+{
+  "geometry": {
+    "settings": 6,
+    "higher_transport_error_share": {
+      "mean": 73.82856261856263,
+      "std": 3.907531863402613,
+      "sem": 1.59524320316719
+    },
+    "higher_transport_relative_gain": {
+      "mean": 10.69036408554593,
+      "std": 11.111331453248155,
+      "sem": 4.536182070565911
+    },
+    "lower_transport_relative_gain": {
+      "mean": 0.37651621481095665,
+      "std": 8.787247533265354,
+      "sem": 3.5873787833383783
+    },
+    "shock_region_relative_gain": {
+      "mean": 7.893677897254026,
+      "std": 10.088567435001671,
+      "sem": 4.118640408568832
+    },
+    "higher_gain_exceeds_lower": 6
+  },
+  "flux": {
+    "settings": 6,
+    "higher_transport_error_share": {
+      "mean": 73.97934419421118,
+      "std": 3.4271410757865604,
+      "sem": 1.3991244853683478
+    },
+    "higher_transport_relative_gain": {
+      "mean": 13.668659070742,
+      "std": 3.8244757975827586,
+      "sem": 1.5613357062835804
+    },
+    "lower_transport_relative_gain": {
+      "mean": 4.293436677965194,
+      "std": 8.070780529532238,
+      "sem": 3.2948823538905674
+    },
+    "shock_region_relative_gain": {
+      "mean": 11.1565035723214,
+      "std": 4.545512067166674,
+      "sem": 1.8556975307036552
+    },
+    "higher_gain_exceeds_lower": 6
+  }
+}

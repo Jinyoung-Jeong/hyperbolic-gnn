@@ -1,0 +1,11 @@
+{
+  "rollouts": 48,
+  "parent_positive_excess_in_highest_transport_decile_percent": 35.09345996421627,
+  "parent_negative_excess_in_highest_transport_decile_percent": 0.33312891477236545,
+  "parent_positive_excess_in_shock_region_percent": 19.071662590822164,
+  "parent_negative_excess_in_shock_region_percent": 5.6864476642298065,
+  "overshoot_reduction_percent": 75.79091012148723,
+  "undershoot_reduction_percent": 14.64223654363086,
+  "rollouts_with_lower_overshoot": 32,
+  "rollouts_with_lower_undershoot": 25
+}
