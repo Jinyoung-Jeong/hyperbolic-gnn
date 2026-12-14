@@ -1,52 +1,64 @@
-#!/usr/bin/env python3
+"""Generate the shallow-water trajectories of one graph setting (Appendix A.2).
+
+For one (seed, KNN) setting this builds a jittered periodic point cloud and a
+symmetrized KNN graph, simulates training, validation and probe trajectories
+at snapshot CFL 0.55 and evaluation trajectories at snapshot CFL 0.85, 1.0 and
+1.2, and samples [h, hu, hv] onto the nodes. Every trajectory has its own
+initial-condition seed; the evaluation seeds follow the probe seeds, so no
+evaluation trajectory shares an initial state with a training one. The same
+evaluation seeds are reused at every evaluation CFL.
+
+    python -m hyperbolic_gnn.shallow_water.data --output-root generated_data/shallow_water --seed 42 --knn 4
 """
-Data generator for two-dimensional shallow-water trajectories on irregular graphs.
-For one (seed, KNN) cell: build a periodic jittered point cloud + symmetrized KNN,
-generate ID (CFL 0.55) and paired OOD trajectories at CFL 0.85, 1.0, and 1.2
-with the verified WENO5/SSP-RK3 shallow-water solver, sample [h,hu,hv] onto
-nodes, and write protocol-aligned train/validation/probe/evaluation splits.
-Use --ic-mode shock_dominated for the multi-hump dam-break regime reported in
-the manuscript. The legacy name ``hard`` remains available for compatibility.
-"""
+
 from __future__ import annotations
-import argparse, json
+
+import argparse
+import json
 from pathlib import Path
+
 import numpy as np
-from . import reference as R
+
+from . import reference
 
 
-def jittered_cloud(n_side, seed, jitter=0.35):
+def jittered_point_cloud(side: int, seed: int, jitter: float = 0.35) -> np.ndarray:
+    """Square lattice with each node displaced uniformly by up to ``jitter`` lattice spacings."""
     rng = np.random.default_rng(1000 + seed)
-    g = (np.arange(n_side) + 0.5) / n_side
-    xx, yy = np.meshgrid(g, g, indexing="xy")
-    pos = np.stack([xx.ravel(), yy.ravel()], axis=1)
-    pos = pos + rng.uniform(-1, 1, pos.shape) * jitter / n_side
-    return (pos % 1.0).astype(np.float64)
+    centers = (np.arange(side) + 0.5) / side
+    xx, yy = np.meshgrid(centers, centers, indexing="xy")
+    positions = np.stack([xx.ravel(), yy.ravel()], axis=1)
+    positions = positions + rng.uniform(-1, 1, positions.shape) * jitter / side
+    return (positions % 1.0).astype(np.float64)
 
 
-def periodic_knn(pos, k):
-    N = len(pos)
-    d = pos[:, None, :] - pos[None, :, :]
-    d = d - np.round(d)
-    dist = np.sqrt((d ** 2).sum(-1))
-    np.fill_diagonal(dist, np.inf)
-    nn = np.argsort(dist, axis=1)[:, :k]
-    es = set()
-    for i in range(N):
-        for j in nn[i]:
-            es.add((i, int(j))); es.add((int(j), i))
-    es = sorted(es)
-    return np.array([[a for a, b in es], [b for a, b in es]], dtype=np.int64)
+def periodic_knn(positions: np.ndarray, k: int) -> np.ndarray:
+    """Symmetrized periodic K-nearest-neighbor graph as a [2, edges] array."""
+    delta = positions[:, None, :] - positions[None, :, :]
+    delta = delta - np.round(delta)
+    distance = np.sqrt((delta ** 2).sum(-1))
+    np.fill_diagonal(distance, np.inf)
+    neighbors = np.argsort(distance, axis=1)[:, :k]
+    edges = set()
+    for i in range(len(positions)):
+        for j in neighbors[i]:
+            edges.add((i, int(j)))
+            edges.add((int(j), i))
+    edges = sorted(edges)
+    return np.array([[a for a, _ in edges], [b for _, b in edges]], dtype=np.int64)
 
 
-def sample_to_nodes(frames, pos):
+def sample_to_nodes(frames: np.ndarray, positions: np.ndarray) -> np.ndarray:
+    """Periodic bilinear interpolation from [T, 3, ny, nx] grids to [T, nodes, 3]."""
     T, C, ny, nx = frames.shape
-    x = (pos[:, 0] % 1.0) * nx - 0.5
-    y = (pos[:, 1] % 1.0) * ny - 0.5
-    x0 = np.floor(x).astype(int); y0 = np.floor(y).astype(int)
-    fx = (x - x0)[None, :]; fy = (y - y0)[None, :]
-    x0m = x0 % nx; x1m = (x0 + 1) % nx; y0m = y0 % ny; y1m = (y0 + 1) % ny
-    out = np.empty((T, len(pos), C), np.float32)
+    x = (positions[:, 0] % 1.0) * nx - 0.5
+    y = (positions[:, 1] % 1.0) * ny - 0.5
+    x0 = np.floor(x).astype(int)
+    y0 = np.floor(y).astype(int)
+    fx = (x - x0)[None, :]
+    fy = (y - y0)[None, :]
+    x0m, x1m, y0m, y1m = x0 % nx, (x0 + 1) % nx, y0 % ny, (y0 + 1) % ny
+    out = np.empty((T, len(positions), C), np.float32)
     for c in range(C):
         f = frames[:, c]
         out[:, :, c] = (f[:, y0m, x0m] * ((1 - fx) * (1 - fy)) + f[:, y0m, x1m] * (fx * (1 - fy))
@@ -54,99 +66,85 @@ def sample_to_nodes(frames, pos):
     return out
 
 
-def cfl_split_name(cfl):
+def evaluation_split_name(cfl: float) -> str:
     return f"ood_cfl_{int(round(100 * float(cfl))):03d}"
 
 
-def generate_cell(out_dir, seed, knn, nx=128, num_frames=64, n_nodes_side=32,
-                  jitter=0.35, cfl_id=0.55, cfl_ood_values=(0.85, 1.0, 1.2),
-                  n_train=28, n_val=4, n_probe=8, n_ood=8,
-                  amp_id=0.25, amp_ood=None, ic_mode="smooth"):
-    out_dir.mkdir(parents=True, exist_ok=True)
-    if amp_ood is None:
-        amp_ood = amp_id
-    cfl_ood_values = tuple(float(value) for value in cfl_ood_values)
-    pos = jittered_cloud(n_nodes_side, seed, jitter=jitter)
-    edge_index = periodic_knn(pos, knn)
-    plan = [("train", n_train, cfl_id, amp_id), ("val", n_val, cfl_id, amp_id),
-            ("probe", n_probe, cfl_id, amp_id)]
+def _save(path: Path, positions, edge_index, field, dt, cfl, seed, amplitude) -> None:
+    np.savez_compressed(path, pos=positions.astype(np.float32), edge_index=edge_index, field=field,
+                        dt=np.float32(dt), cfl=np.float32(cfl), trajectory_seed=np.int64(seed),
+                        amplitude=np.float32(amplitude))
+
+
+def generate_setting(output_dir: Path, seed: int, knn: int, initial_condition: str = "shock_dominated",
+                     nx: int = 128, num_frames: int = 64, side: int = 32, jitter: float = 0.35,
+                     training_snapshot_cfl: float = 0.55, evaluation_snapshot_cfls=(0.85, 1.0, 1.2),
+                     num_train: int = 28, num_validation: int = 4, num_probe: int = 8, num_evaluation: int = 8,
+                     amplitude: float = 0.25) -> dict:
+    output_dir.mkdir(parents=True, exist_ok=True)
+    positions = jittered_point_cloud(side, seed, jitter)
+    edge_index = periodic_knn(positions, knn)
     counts = {}
-    traj_seed = 10_000 * seed
-    for split, n, cfl, amp in plan:
-        sdir = out_dir / split; sdir.mkdir(exist_ok=True)
-        for t in range(n):
-            traj_seed += 1
-            if ic_mode == "shock_dominated":
-                frames, frame_dt, _ = R.simulate_shock_dominated(
-                    nx, nx, traj_seed, num_frames, cfl=cfl
-                )
-            else:
-                frames, frame_dt, _ = R.simulate_reference(nx, nx, traj_seed, num_frames, cfl=cfl, amp=amp)
-            node_field = sample_to_nodes(frames, pos)
-            np.savez_compressed(sdir / f"traj_{t:03d}.npz", pos=pos.astype(np.float32),
-                                edge_index=edge_index, field=node_field,
-                                dt=np.float32(frame_dt), cfl=np.float32(cfl),
-                                trajectory_seed=np.int64(traj_seed), amplitude=np.float32(amp))
-        counts[split] = n
-    ood_seeds = [traj_seed + index + 1 for index in range(n_ood)]
-    for cfl in cfl_ood_values:
-        split = cfl_split_name(cfl)
-        sdir = out_dir / split; sdir.mkdir(exist_ok=True)
-        for t, ood_seed in enumerate(ood_seeds):
-            if ic_mode == "shock_dominated":
-                frames, frame_dt, _ = R.simulate_shock_dominated(
-                    nx, nx, ood_seed, num_frames, cfl=cfl
-                )
-            else:
-                frames, frame_dt, _ = R.simulate_reference(nx, nx, ood_seed, num_frames, cfl=cfl, amp=amp_ood)
-            node_field = sample_to_nodes(frames, pos)
-            np.savez_compressed(sdir / f"traj_{t:03d}.npz", pos=pos.astype(np.float32),
-                                edge_index=edge_index, field=node_field,
-                                dt=np.float32(frame_dt), cfl=np.float32(cfl),
-                                trajectory_seed=np.int64(ood_seed), amplitude=np.float32(amp_ood))
-        counts[split] = n_ood
-    meta = dict(seed=seed, knn=knn, nx=nx, num_frames=num_frames, num_nodes=len(pos),
-                edge_count=int(edge_index.shape[1]), mean_out_degree=float(edge_index.shape[1] / len(pos)),
-                jitter=jitter, cfl_id=cfl_id, cfl_ood_values=list(cfl_ood_values),
-                amp_id=amp_id, amp_ood=amp_ood, ic_mode=ic_mode,
-                ood_trajectory_seeds=ood_seeds,
-                splits=counts, system="shallow_water", reference="weno5_ssprk3", internal_cfl=0.25)
-    (out_dir / "metadata.json").write_text(json.dumps(meta, indent=2))
-    print(f"[swe_data] seed{seed} knn{knn} ic={ic_mode}: N={len(pos)} E={edge_index.shape[1]} "
-          f"splits={counts} -> {out_dir}")
+    trajectory_seed = 10_000 * seed
+    for split, count in (("train", num_train), ("val", num_validation), ("probe", num_probe)):
+        (output_dir / split).mkdir(exist_ok=True)
+        for index in range(count):
+            trajectory_seed += 1
+            frames, dt, _ = reference.simulate(initial_condition, nx, nx, trajectory_seed, num_frames,
+                                               training_snapshot_cfl, amplitude=amplitude)
+            _save(output_dir / split / f"traj_{index:03d}.npz", positions, edge_index,
+                  sample_to_nodes(frames, positions), dt, training_snapshot_cfl, trajectory_seed, amplitude)
+        counts[split] = count
+    evaluation_seeds = [trajectory_seed + index + 1 for index in range(num_evaluation)]
+    for cfl in evaluation_snapshot_cfls:
+        split = evaluation_split_name(cfl)
+        (output_dir / split).mkdir(exist_ok=True)
+        for index, evaluation_seed in enumerate(evaluation_seeds):
+            frames, dt, _ = reference.simulate(initial_condition, nx, nx, evaluation_seed, num_frames, cfl,
+                                               amplitude=amplitude)
+            _save(output_dir / split / f"traj_{index:03d}.npz", positions, edge_index,
+                  sample_to_nodes(frames, positions), dt, cfl, evaluation_seed, amplitude)
+        counts[split] = num_evaluation
+    metadata = dict(system="shallow_water", seed=seed, knn=knn, initial_condition=initial_condition, nx=nx,
+                    num_frames=num_frames, num_nodes=len(positions), edge_count=int(edge_index.shape[1]),
+                    jitter=jitter, training_snapshot_cfl=training_snapshot_cfl,
+                    evaluation_snapshot_cfls=[float(c) for c in evaluation_snapshot_cfls], amplitude=amplitude,
+                    evaluation_trajectory_seeds=evaluation_seeds, splits=counts,
+                    reference_solver="weno5_lax_friedrichs_ssprk3", solver_cfl=0.25)
+    (output_dir / "metadata.json").write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
+    return metadata
+
+
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--output-root", "--out-root", default="generated_data/shallow_water",
+                        help="data are written to OUTPUT_ROOT/seed<SEED>/data_swe_knn<KNN>")
+    parser.add_argument("--seed", type=int, required=True)
+    parser.add_argument("--knn", type=int, required=True)
+    parser.add_argument("--initial-condition", "--ic-mode", default="shock_dominated",
+                        choices=["shock_dominated", "smooth", "hard"],
+                        help="shock_dominated is the reported regime ('hard' is its old name)")
+    parser.add_argument("--nx", type=int, default=128)
+    parser.add_argument("--num-frames", type=int, default=64)
+    parser.add_argument("--jitter", type=float, default=0.35)
+    parser.add_argument("--training-snapshot-cfl", "--cfl-id", type=float, default=0.55)
+    parser.add_argument("--evaluation-snapshot-cfls", "--cfl-ood-list", default="0.85,1.0,1.2")
+    parser.add_argument("--num-train", "--n-train", type=int, default=28)
+    parser.add_argument("--num-validation", "--n-val", type=int, default=4)
+    parser.add_argument("--num-probe", "--n-probe", type=int, default=8)
+    parser.add_argument("--num-evaluation", "--n-ood", type=int, default=8)
+    parser.add_argument("--amplitude", "--amp-id", type=float, default=0.25, help="depth amplitude of the smooth regime")
+    arguments = parser.parse_args(argv)
+    regime = "shock_dominated" if arguments.initial_condition == "hard" else arguments.initial_condition
+    output_dir = Path(arguments.output_root) / f"seed{arguments.seed}" / f"data_swe_knn{arguments.knn}"
+    cfls = [float(value) for value in arguments.evaluation_snapshot_cfls.split(",") if value.strip()]
+    metadata = generate_setting(output_dir, arguments.seed, arguments.knn, regime, arguments.nx, arguments.num_frames,
+                                jitter=arguments.jitter, training_snapshot_cfl=arguments.training_snapshot_cfl,
+                                evaluation_snapshot_cfls=cfls, num_train=arguments.num_train,
+                                num_validation=arguments.num_validation, num_probe=arguments.num_probe,
+                                num_evaluation=arguments.num_evaluation, amplitude=arguments.amplitude)
+    print(json.dumps(metadata["splits"]), "->", output_dir)
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--out-root", default="swe_runs")
-    ap.add_argument("--seed", type=int, required=True)
-    ap.add_argument("--knn", type=int, required=True)
-    ap.add_argument("--nx", type=int, default=128)
-    ap.add_argument("--num-frames", type=int, default=64)
-    ap.add_argument("--n-train", type=int, default=28)
-    ap.add_argument("--n-val", type=int, default=4)
-    ap.add_argument("--n-probe", type=int, default=8)
-    ap.add_argument("--n-ood", type=int, default=8)
-    ap.add_argument("--jitter", type=float, default=0.35)
-    ap.add_argument(
-        "--ic-mode",
-        choices=["smooth", "shock_dominated", "hard"],
-        default="smooth",
-        help="Initial-condition regime. 'hard' is a legacy alias for 'shock_dominated'.",
-    )
-    ap.add_argument("--cfl-id", type=float, default=0.55)
-    ap.add_argument("--cfl-ood", type=float, default=0.85)
-    ap.add_argument("--cfl-ood-list", default="0.85,1.0,1.2")
-    ap.add_argument("--amp-id", type=float, default=0.25)
-    ap.add_argument("--amp-ood", type=float, default=None)
-    args = ap.parse_args()
-    out = Path(args.out_root) / f"seed{args.seed}" / f"data_swe_knn{args.knn}"
-    cfl_values = [float(value) for value in args.cfl_ood_list.split(",") if value.strip()]
-    if not cfl_values:
-        cfl_values = [args.cfl_ood]
-    ic_mode = "shock_dominated" if args.ic_mode == "hard" else args.ic_mode
-    generate_cell(out, args.seed, args.knn, nx=args.nx, num_frames=args.num_frames,
-                  jitter=args.jitter, n_train=args.n_train, n_val=args.n_val,
-                  n_probe=args.n_probe, n_ood=args.n_ood, cfl_id=args.cfl_id,
-                  cfl_ood_values=cfl_values, amp_id=args.amp_id,
-                  amp_ood=args.amp_ood, ic_mode=ic_mode)
+    main()

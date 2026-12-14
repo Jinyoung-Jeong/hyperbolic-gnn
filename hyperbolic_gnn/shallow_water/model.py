@@ -1,216 +1,129 @@
-#!/usr/bin/env python3
+"""Edge-local CFL graph neural solvers for the coupled shallow-water system (Appendix A.2).
+
+The state at each node is U = [h, hu, hv] with gravity g = 1. Along every
+directed edge the normal velocity is u_n = u n_x + v n_y, and the three
+characteristic speeds are (u_n - c, u_n, u_n + c) with c = sqrt(g h), so the
+edge-local CFL has one channel per wave family:
+
+    |CFL_ij| = |(u_n - c, u_n, u_n + c)| dt / d_ij
+
+The network is the same encoder-processor-decoder as the scalar models. The
+node input is [h, hu, hv, log dt], and the edge input of each model is
+
+* ``mgn_style``         r_ij, d_ij (matched MeshGraphNet-style baseline)
+* ``raw_*``             U_i, U_j, r_ij, d_ij
+* ``geometry_*``        U_i, U_j, n_ij, d_ij
+* ``flux_*``            Ubar_ij, dU_ij, n_ij, d_ij, u_n, c
+
+with the three |CFL| channels appended for the ``*_abs_cfl`` models.
 """
-MPNN for the 2D shallow-water SYSTEM, generalizing models.py (scalar Burgers).
 
-State per node U = [h, hu, hv] (3 components). Along each directed-edge normal n,
-the normal velocity is u_n = u*n_x + v*n_y and the three characteristic speeds are
-(u_n - c, u_n, u_n + c) with c = sqrt(g h). Hence
-
-    wave_cfl_signed[E,3] = [u_n - c, u_n, u_n + c] * dt / d_ij ,
-
-a 3-channel wave-family transport scale. The public ablation evaluates no-CFL
-and magnitude-conditioned variants. Historical signed and control variants are
-retained only for checkpoint compatibility and diagnostic reproduction.
-
-Architecture (encoder / MGN processor / decoder) and aggregation (index_add_ mean)
-are identical to the published scalar models.py, so this runs on plain PyTorch
-(no torch_geometric).
-"""
 from __future__ import annotations
-from dataclasses import dataclass
-from typing import Optional
+
+from pathlib import Path
+
 import torch
-from torch import Tensor, nn
+from torch import Tensor
 
-G_GRAV = 1.0
+from ..model import periodic_edge_geometry
+from ..names import SHALLOW_WATER_HISTORICAL_NAMES, SHALLOW_WATER_MODELS
+from ..names import public_model_name as _public_model_name
+from ..nn import EncodeProcessDecode, ModelConfig
 
+GRAVITY = 1.0
+NODE_INPUT_DIM = 4  # h, hu, hv, log(dt)
 
-@dataclass
-class ModelConfig:
-    hidden_dim: int = 64
-    processor_steps: int = 4
-    mlp_layers: int = 2
-    dropout: float = 0.0
-    aggregation: str = "mean"
+# Paper names (Table A.1); see names.py for the identifiers of earlier code.
+MODEL_LABELS = SHALLOW_WATER_MODELS
+HISTORICAL_NAMES = SHALLOW_WATER_HISTORICAL_NAMES
 
-
-class MLP(nn.Module):
-    def __init__(self, in_dim, out_dim, hidden_dim, layers, dropout, norm=True):
-        super().__init__()
-        mods: list[nn.Module] = []
-        dim = in_dim
-        for _ in range(max(1, layers)):
-            mods.append(nn.Linear(dim, hidden_dim)); mods.append(nn.SiLU())
-            if dropout > 0:
-                mods.append(nn.Dropout(dropout))
-            dim = hidden_dim
-        mods.append(nn.Linear(dim, out_dim))
-        if norm:
-            mods.append(nn.LayerNorm(out_dim))
-        self.net = nn.Sequential(*mods)
-
-    def forward(self, x):
-        return self.net(x)
+BASE_EDGE_DIM = {"mgn_style": 3, "raw": 9, "geometry": 9, "flux": 11}
 
 
-def edge_geometry(pos, edge_index):
-    src = edge_index[0].long(); dst = edge_index[1].long()
-    rel = pos[dst] - pos[src]
-    rel = rel - torch.round(rel)
-    dist = torch.linalg.norm(rel, dim=-1, keepdim=True).clamp_min(1e-8)
-    normal = rel / dist
-    return src, dst, rel, normal, dist
+def public_model_name(name: str) -> str:
+    """Return the paper identifier for a current or historical shallow-water model name."""
+    return _public_model_name(name, "shallow_water")
 
 
-def fixed_random_permutation(n, device):
-    idx = torch.arange(n, device=device, dtype=torch.float32)
-    key = torch.sin(idx * 12.9898 + 78.233) * 43758.5453
-    return torch.argsort(key - torch.floor(key))
+def edge_transport(positions: Tensor, edge_index: Tensor, state: Tensor, snapshot_interval: Tensor | float):
+    """Edge-local quantities and the wave-family CFL of every directed edge."""
+    source, destination, displacement, direction, distance = periodic_edge_geometry(positions, edge_index)
+    dt = torch.as_tensor(snapshot_interval, dtype=state.dtype, device=state.device)
+    state_i, state_j = state[source], state[destination]
+    state_average = 0.5 * (state_i + state_j)
+    depth = state_average[:, 0:1].clamp_min(1e-8)
+    velocity_x = state_average[:, 1:2] / depth
+    velocity_y = state_average[:, 2:3] / depth
+    wave_speed = torch.sqrt(GRAVITY * depth)
+    normal_velocity = velocity_x * direction[:, 0:1] + velocity_y * direction[:, 1:2]
+    characteristic_speeds = torch.cat([normal_velocity - wave_speed, normal_velocity, normal_velocity + wave_speed], dim=-1)
+    signed_cfl = characteristic_speeds * dt / distance
+    quantities = {
+        "state_i": state_i,
+        "state_j": state_j,
+        "state_average": state_average,
+        "state_jump": state_j - state_i,
+        "displacement": displacement,
+        "direction": direction,
+        "distance": distance,
+        "normal_velocity": normal_velocity,
+        "wave_speed": wave_speed,
+        "signed_cfl": signed_cfl,
+        "abs_cfl": signed_cfl.abs(),
+    }
+    return quantities, source, destination
 
 
-def fixed_random_vec(n, d, device, dtype):
-    out = []
-    for j in range(d):
-        idx = torch.arange(n, device=device, dtype=torch.float32)
-        x = torch.sin(idx * (41.231 + 7.0 * j) + 17.171) * 9917.31
-        out.append((2.0 * (x - torch.floor(x)) - 1.0)[:, None])
-    return torch.cat(out, dim=-1).to(dtype=dtype)
+def edge_features(model_name: str, positions: Tensor, edge_index: Tensor, state: Tensor,
+                  snapshot_interval: Tensor | float) -> tuple[Tensor, Tensor, Tensor]:
+    """Return the edge input of one shallow-water model, with source and destination."""
+    name = public_model_name(model_name)
+    q, source, destination = edge_transport(positions, edge_index, state, snapshot_interval)
+    if name == "mgn_style":
+        return torch.cat([q["displacement"], q["distance"]], dim=-1), source, destination
+    family = name.split("_", 1)[0]
+    if family == "raw":
+        features = [q["state_i"], q["state_j"], q["displacement"], q["distance"]]
+    elif family == "geometry":
+        features = [q["state_i"], q["state_j"], q["direction"], q["distance"]]
+    else:
+        features = [q["state_average"], q["state_jump"], q["direction"], q["distance"],
+                    q["normal_velocity"], q["wave_speed"]]
+    if name.endswith("_abs_cfl"):
+        features.append(q["abs_cfl"])
+    return torch.cat(features, dim=-1), source, destination
 
 
-def swe_edge_diagnostics(pos, edge_index, state, dt):
-    """Return dict of per-edge features incl. 3-channel wave-family signed CFL."""
-    src, dst, rel, normal, dist = edge_geometry(pos, edge_index)
-    dt_t = torch.as_tensor(dt, dtype=state.dtype, device=state.device)
-    Ui = state[src]; Uj = state[dst]
-    Uavg = 0.5 * (Ui + Uj); Ujump = Uj - Ui
-    h = Uavg[:, 0:1].clamp_min(1e-8)
-    u = Uavg[:, 1:2] / h; v = Uavg[:, 2:3] / h
-    c = torch.sqrt(G_GRAV * h)
-    un = u * normal[:, 0:1] + v * normal[:, 1:2]                 # normal velocity
-    lam = torch.cat([un - c, un, un + c], dim=-1)                # [E,3] characteristic speeds
-    wave_cfl = lam * dt_t / dist                                 # [E,3] signed wave-family CFL
-    return {
-        "Ui": Ui, "Uj": Uj, "Uavg": Uavg, "Ujump": Ujump,
-        "rel": rel, "normal": normal, "dist": dist,
-        "un": un, "c": c,
-        "wave_cfl": wave_cfl, "wave_cfl_abs": wave_cfl.abs(),
-    }, src, dst
+class ShallowWaterGNN(EncodeProcessDecode):
+    """Graph neural solver for the shallow-water system."""
 
-
-SYSTEM_MODELS = {
-    "mgn_style",
-    "field_only", "field_wcfl", "field_abscfl", "field_shuf",
-    "geo_edge", "geo_wcfl", "geo_abscfl", "geo_shuf",
-    "flux_diag", "flux_wcfl", "flux_abscfl", "flux_shuf",
-    "noise_ctrl",
-}
-
-PUBLIC_MODEL_NAMES = {
-    "mgn_style": "mgn_style",
-    "raw_no_cfl": "field_only",
-    "raw_abs_cfl": "field_abscfl",
-    "geometry_no_cfl": "geo_edge",
-    "geometry_abs_cfl": "geo_abscfl",
-    "flux_no_cfl": "flux_diag",
-    "flux_abs_cfl": "flux_abscfl",
-}
-
-CHECKPOINT_MODEL_NAMES = {
-    **PUBLIC_MODEL_NAMES,
-    **{name: name for name in SYSTEM_MODELS},
-}
-
-
-def edge_dim(model_type: str) -> int:
-    if model_type == "mgn_style":
-        return 3                       # relative displacement(2)+distance(1)
-    if model_type in {"field_only", "geo_edge"}:
-        return 9                       # Ui(3)+Uj(3)+(rel|normal)(2)+dist(1)
-    if model_type in {"field_wcfl", "field_abscfl", "field_shuf",
-                      "geo_wcfl", "geo_abscfl", "geo_shuf"}:
-        return 12                      # + wave_cfl(3)
-    if model_type == "flux_diag":
-        return 11                      # Uavg(3)+Ujump(3)+normal(2)+dist(1)+un(1)+c(1)
-    if model_type in {"flux_wcfl", "flux_abscfl", "flux_shuf", "noise_ctrl"}:
-        return 14                      # + 3 channels
-    raise ValueError(model_type)
-
-
-class SWEMPNN(nn.Module):
-    def __init__(self, model_type: str, config: Optional[ModelConfig] = None):
-        super().__init__()
-        assert model_type in SYSTEM_MODELS, model_type
-        self.model_type = model_type
-        self.config = config or ModelConfig()
-        h = int(self.config.hidden_dim)
-        self.node_encoder = MLP(4, h, h, self.config.mlp_layers, self.config.dropout, norm=True)  # [h,hu,hv,log_dt]
-        self.edge_encoder = MLP(edge_dim(model_type), h, h, self.config.mlp_layers, self.config.dropout, norm=True)
-        self.processor = nn.ModuleList([
-            _MGNLayer(h, self.config.mlp_layers, self.config.dropout, self.config.aggregation)
-            for _ in range(int(self.config.processor_steps))
-        ])
-        self.decoder = MLP(h + 4, 3, h, self.config.mlp_layers, self.config.dropout, norm=False)
-
-    def _edge_input(self, pos, edge_index, state, dt):
-        d, src, dst = swe_edge_diagnostics(pos, edge_index, state, dt)
-        fam = self.model_type
-        if fam == "mgn_style":
-            base = torch.cat([d["rel"], d["dist"]], dim=-1)
-        elif fam.startswith("field"):
-            base = torch.cat([d["Ui"], d["Uj"], d["rel"], d["dist"]], dim=-1)
-        elif fam.startswith("geo"):
-            base = torch.cat([d["Ui"], d["Uj"], d["normal"], d["dist"]], dim=-1)
-        else:  # flux / noise
-            base = torch.cat([d["Uavg"], d["Ujump"], d["normal"], d["dist"], d["un"], d["c"]], dim=-1)
-        if fam in {"mgn_style", "field_only", "geo_edge", "flux_diag"}:
-            return base, src, dst
-        if fam in {"field_wcfl", "geo_wcfl", "flux_wcfl"}:
-            extra = d["wave_cfl"]
-        elif fam in {"field_abscfl", "geo_abscfl", "flux_abscfl"}:
-            extra = d["wave_cfl_abs"]
-        elif fam in {"field_shuf", "geo_shuf", "flux_shuf"}:
-            extra = d["wave_cfl"][fixed_random_permutation(src.numel(), src.device)]
-        elif fam == "noise_ctrl":
-            extra = (torch.randn_like(d["wave_cfl"]) if self.training
-                     else fixed_random_vec(src.numel(), 3, src.device, state.dtype))
+    def __init__(self, model_name: str = "geometry_abs_cfl", config: ModelConfig | None = None) -> None:
+        self.model_name = public_model_name(model_name)
+        if self.model_name == "mgn_style":
+            edge_dim = BASE_EDGE_DIM["mgn_style"]
         else:
-            raise ValueError(fam)
-        return torch.cat([base, extra], dim=-1), src, dst
+            family = self.model_name.split("_", 1)[0]
+            edge_dim = BASE_EDGE_DIM[family] + (3 if self.model_name.endswith("_abs_cfl") else 0)
+        super().__init__(NODE_INPUT_DIM, edge_dim, 3, config or ModelConfig())
 
-    def forward(self, pos, edge_index, state, dt):
-        dt_t = torch.as_tensor(dt, dtype=state.dtype, device=state.device).reshape(1, 1)
-        log_dt = torch.log(dt_t.clamp_min(1e-12)).expand(state.size(0), 1)
-        node_skip = torch.cat([state, log_dt], dim=-1)              # [N,4]
-        node_latent = self.node_encoder(node_skip)
-        edge_in, src, dst = self._edge_input(pos, edge_index, state, dt)
-        edge_latent = self.edge_encoder(edge_in)
-        for layer in self.processor:
-            node_latent, edge_latent = layer(node_latent, edge_latent, src, dst)
-        return self.decoder(torch.cat([node_latent, node_skip], dim=-1))  # [N,3] increment
+    def forward(self, positions: Tensor, edge_index: Tensor, state: Tensor, snapshot_interval: Tensor | float) -> Tensor:
+        """Return the predicted increment of [h, hu, hv] at every node."""
+        dt = torch.as_tensor(snapshot_interval, dtype=state.dtype, device=state.device).reshape(1, 1)
+        log_dt = torch.log(dt.clamp_min(1e-12)).expand(state.size(0), 1)
+        node_input = torch.cat([state, log_dt], dim=-1)
+        edge_input, source, destination = edge_features(self.model_name, positions, edge_index, state, snapshot_interval)
+        return self.process(node_input, edge_input, source, destination)
 
 
-class _MGNLayer(nn.Module):
-    def __init__(self, hidden_dim, layers, dropout, aggregation):
-        super().__init__()
-        assert aggregation in {"sum", "mean"}
-        self.aggregation = aggregation
-        self.edge_mlp = MLP(3 * hidden_dim, hidden_dim, hidden_dim, layers, dropout, norm=True)
-        self.node_mlp = MLP(2 * hidden_dim, hidden_dim, hidden_dim, layers, dropout, norm=True)
-
-    def forward(self, node_latent, edge_latent, src, dst):
-        edge_latent = edge_latent + self.edge_mlp(
-            torch.cat([node_latent[src], node_latent[dst], edge_latent], dim=-1))
-        agg = torch.zeros_like(node_latent)
-        agg.index_add_(0, dst, edge_latent)
-        if self.aggregation == "mean":
-            deg = torch.zeros(node_latent.size(0), 1, device=node_latent.device, dtype=node_latent.dtype)
-            deg.index_add_(0, dst, torch.ones(dst.numel(), 1, device=node_latent.device, dtype=node_latent.dtype))
-            agg = agg / deg.clamp_min(1.0)
-        node_latent = node_latent + self.node_mlp(torch.cat([node_latent, agg], dim=-1))
-        return node_latent, edge_latent
+def model_from_checkpoint(checkpoint: dict, device: torch.device | str = "cpu") -> ShallowWaterGNN:
+    """Build a shallow-water model from a loaded checkpoint and load its weights."""
+    arguments = checkpoint["args"]
+    model = ShallowWaterGNN(arguments["model"], ModelConfig.from_checkpoint_args(arguments))
+    model.load_state_dict(checkpoint["model_state"])
+    return model.to(device).eval()
 
 
-def build_model(model_type, config=None):
-    if model_type not in CHECKPOINT_MODEL_NAMES:
-        raise ValueError(f"Unknown shallow-water model {model_type!r}")
-    return SWEMPNN(CHECKPOINT_MODEL_NAMES[model_type], config)
+def load_checkpoint(path: str | Path, device: torch.device | str = "cpu") -> tuple[ShallowWaterGNN, dict]:
+    """Load a shallow-water checkpoint written by this package or by the original experiments."""
+    checkpoint = torch.load(Path(path), map_location=device, weights_only=True)
+    return model_from_checkpoint(checkpoint, device), checkpoint

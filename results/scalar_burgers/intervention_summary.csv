@@ -1,3 +1,0 @@
-family,baseline_mse,highest_cfl_decile_mse,highest_cfl_decile_increase_percent,random_edge_mse,random_edge_increase_percent,protocol
-"Geometry-organized",0.02808196,0.0564356,101.0,0.02957867,5.3,"Evaluation-time |CFL| replacement on the highest-|CFL| edge decile and a size-matched random edge set; 30-step OOD rollout with L4 models"
-"Flux-organized",0.02963964,0.06762953,128.2,0.03154788,6.4,"Evaluation-time |CFL| replacement on the highest-|CFL| edge decile and a size-matched random edge set; 30-step OOD rollout with L4 models"
