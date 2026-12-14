@@ -1,28 +1,43 @@
+# Python
 __pycache__/
 *.py[cod]
 *.egg-info/
 .venv/
-.env
-.env.*
-!.env.example
-.idea/
-.vscode/
-.DS_Store
-outputs/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Generated data, runs and outputs
 generated_data/
+runs/
+outputs/
 downloads/
 *.log
+
+# Release assets extracted into the repository (see docs/RELEASE_ASSETS.md)
+data/scalar_burgers/
+data/shallow_water/
+checkpoints/scalar_burgers/
+checkpoints/shallow_water/
+data/seed*/
+data/shock_dominated/
+checkpoints/seed*/
+checkpoints/shock_dominated/
 last.pt
 epoch_*.pt
+
+# Local files and secrets
+.env
+.env.*
 *.pem
 *.key
 credentials*
 secrets*
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+~$*
+*.tmp
 *.docx
-*.docm
 *.pptx
 *.pdf
-*.tmp
-~$*
-Thumbs.db
-.ipynb_checkpoints/

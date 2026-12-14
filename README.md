@@ -1,198 +1,133 @@
-# CFL-aware edge design for graph neural solvers of hyperbolic transport
+# Courant–Friedrichs–Lewy-aware edge design for graph neural solvers of hyperbolic transport
 
-This repository accompanies the paper **“CFL-aware edge design for graph neural
-solvers of hyperbolic transport.”** It provides readable, checkpoint-compatible code for
-the scalar Burgers benchmark and the coupled two-dimensional shallow-water
-extension, together with representative weights, data, results, and the exact
-experimental configurations.
+Code, data and results for the paper **“Courant–Friedrichs–Lewy-aware edge design for graph
+neural solvers of hyperbolic transport”**
+([arXiv:2610.33769](https://arxiv.org/abs/2610.33769)).
 
-The central question is simple: when a graph neural solver takes a larger time
-step, does an edge-local CFL magnitude help only when the edge representation
-explicitly exposes the direction and spatial scale of the same local transport
-interaction? The released model families isolate that question while sharing
-one encoder–processor–decoder architecture.
+A graph neural solver that takes a large time step has to know how far information travels
+along each edge in one update. The paper makes this scale explicit as an **edge-local CFL
+number**, CFL<sub>ij</sub> = a<sub>ij</sub> Δt / d<sub>ij</sub>, and asks when a network can use
+it. The answer depends on the edge representation, not on the number of edge features: CFL
+conditioning helps when the edge input exposes the direction and length of the interaction
+that the CFL value measures, and each value stays attached to its own directed edge.
 
-Across the six matched scalar graph settings, Geometry-organized and
-Flux-organized representations obtain 10.4% and 14.4% mean paired reductions
-in final-step error from \|CFL\| conditioning, compared with 2.8% for the
-Raw-edge representation. The coupled shallow-water extension shows the same
-design benefit: Geometry-organized + \|CFL\| reduces final-state error relative
-to both its no-CFL parent and the matched MeshGraphNet-style baseline.
+All models share one encoder–processor–decoder and differ only in the edge input:
 
-![Project overview](assets/figures/overview.png)
+| Edge family | Edge input (Table 2) | Effect of + \|CFL\| (scalar Burgers, larger-step evaluation) |
+|---|---|---|
+| Raw-edge | u<sub>i</sub>, u<sub>j</sub>, r<sub>ij</sub>, d<sub>ij</sub> | 2.8 % lower final-step MSE (3/6 settings) |
+| Geometry-organized | u<sub>i</sub>, u<sub>j</sub>, n<sub>ij</sub>, d<sub>ij</sub> | 10.4 % lower (5/6), lowest absolute error |
+| Flux-organized | ū<sub>ij</sub>, δu<sub>ij</sub>, n<sub>ij</sub>, d<sub>ij</sub>, a<sub>ij</sub>, s<sub>ij</sub> | 14.4 % lower (6/6) |
 
-Representative rollout animations are available for the
-[`scalar Burgers benchmark`](assets/videos/scalar_burgers_rollout.mp4) and the
-[`coupled shallow-water system`](assets/videos/shallow_water_rollout.mp4).
+![Overview](assets/figures/overview.png)
 
-## Key evidence
+Rollout animations: [scalar Burgers](assets/videos/scalar_burgers_rollout.mp4),
+[shallow water](assets/videos/shallow_water_rollout.mp4).
 
-- [`results/key_results.csv`](results/key_results.csv) collects the compact
-  numerical results supporting the headline comparisons.
-- [`results/scalar_burgers/rollout_summary.csv`](results/scalar_burgers/rollout_summary.csv)
-  contains the setting-level scalar rollout measurements.
-- [`results/training_seed_robustness/setting_summary.csv`](results/training_seed_robustness/setting_summary.csv)
-  reports the independent training-seed repetitions.
-- [`results/shallow_water/model_summary_L4_ood_cfl_085.csv`](results/shallow_water/model_summary_L4_ood_cfl_085.csv)
-  contains the coupled-system comparison used in the appendix.
-- [`results/cross_graph/cross_graph_summary.csv`](results/cross_graph/cross_graph_summary.csv)
-  contains the frozen-checkpoint evaluation on unseen graphs in Table A2.
+## Install
 
-Recompute and verify the compact summary from these machine-readable sources:
+Python 3.10 or later with PyTorch. The reported runs used Python 3.11, NumPy 2.4 and
+PyTorch 2.10 with CUDA 12.8 (`environment/`). Install the PyTorch build for your machine,
+then:
 
 ```bash
-python scripts/summarize_results.py
+python -m pip install -e ".[test]"
+python scripts/smoke_test.py          # loads the packaged sample weights and runs 30-step rollouts
+python -m pytest                      # checks the paper's definitions (Table 2, Eqs. 6-17, splits)
 ```
+
+## Where the paper is in the code
+
+| Paper | Code |
+|---|---|
+| Governing law, reference solver, snapshot CFL (Section 2.1–2.2, Eqs. 1–5) | `hyperbolic_gnn/generate_data.py`, `hyperbolic_gnn/weno.py` |
+| Periodic point cloud and symmetrized KNN graph (Section 2.3, Eq. 6) | `generate_data.jittered_point_cloud`, `generate_data.periodic_knn` |
+| Edge-local quantities and CFL (Eqs. 6–9) | `model.edge_transport` |
+| Edge families and CFL channels, shuffled and noise controls (Table 2, Eq. 10) | `model.edge_features` |
+| Node input and update (Eqs. 11–12) | `model.EdgeLocalCFLGNN` |
+| Shared encoder–processor–decoder (Section 3.2) | `hyperbolic_gnn/nn.py` |
+| Training, checkpoint selection, rollout (Section 4.1) | `hyperbolic_gnn/workflow.py`, `train.py`, `evaluate.py` |
+| Metrics: final-step and average MSE, shock region, overshoot and undershoot, flagged rollouts (Eqs. 13–17) | `hyperbolic_gnn/metrics.py` |
+| Paired comparisons and statistics (Section 4, Appendix A.1) | `hyperbolic_gnn/analysis/statistics.py` |
+| Transport-stratified analysis (Table 10) | `analysis/transport_stratified.py` |
+| Evaluation-time \|CFL\| intervention (Section 5.3) | `analysis/intervention.py` |
+| Shallow-water system and wave-family CFL (Appendix A.2, Eqs. A.1–A.3) | `hyperbolic_gnn/shallow_water/` |
+| Solver checks, graph-mean audits, overshoot audit, wall clock, unseen graphs (Appendices A.1–A.4) | `analysis/solver_checks.py`, `graph_mean_audit.py`, `overshoot_audit.py`, `runtime.py`, `cross_graph.py` |
+| Every reported number | `analysis/paper_numbers.py` |
+
+Model names follow the paper (`raw_no_cfl`, `geometry_abs_cfl`, `flux_shuffled_signed_cfl`,
+…). [`docs/NAMING.md`](docs/NAMING.md) lists every model with its edge input and the identifier
+used by the original experiments, which the loaders still accept.
+
+## Reproduce the paper
+
+**1. Check every reported number against the released tables (seconds).**
+
+```bash
+python -m hyperbolic_gnn.analysis.paper_numbers --check
+```
+
+This recomputes every table entry and in-text number (288 values) from the setting-level
+tables in `results/`, writes them to `results/paper_numbers.csv`, and compares them with the
+223 values printed in the manuscript (`results/manuscript_values.csv`): 221 agree at the printed
+precision, and the remaining two, the convergence orders of the scalar reference solver, are
+explained in [`results/README.md`](results/README.md), which also says where each table comes from.
+
+**2. Re-evaluate the released checkpoints.** Download the
+[release assets](docs/RELEASE_ASSETS.md), then
+
+```bash
+python scripts/extract_release_assets.py --archive-dir downloads
+python scripts/reproduce_from_release.py --device cuda   # or cpu
+```
+
+This reruns all larger-step rollouts of the released checkpoints, rebuilds the setting tables,
+Table 10, the intervention, Table A.1 and the appendix audits under `outputs/`, and checks
+them against the manuscript in the same way.
+
+**3. Rerun everything.** `scripts/run_scalar_experiments.sh` and
+`scripts/run_shallow_water_experiments.sh` generate the data, train every model of the
+experiment matrix (Table 3) and evaluate it. Each script skips work that already exists.
+Single commands:
+
+```bash
+python -m hyperbolic_gnn.generate_data --output-root generated_data/seed42/data_scalar_knn4 --seed 42 --knn 4
+python -m hyperbolic_gnn.train --data-dir generated_data/seed42/data_scalar_knn4 \
+    --output-dir runs/scalar_burgers/seed42/scalar_knn4/geometry_abs_cfl_L4 --model geometry_abs_cfl --seed 42
+python -m hyperbolic_gnn.evaluate --data-dir generated_data/seed42/data_scalar_knn4 --splits probe,probe_ood \
+    --checkpoint runs/scalar_burgers/seed42/scalar_knn4/geometry_abs_cfl_L4/best.pt
+```
+
+Training minimizes the one-step MSE with AdamW (learning rate 10<sup>-3</sup>, weight decay
+10<sup>-5</sup>, gradient clipping 1, 120 epochs) and keeps the checkpoint with the lowest
+validation one-step MSE plus validation 8-step rollout MSE. Evaluation is a 30-step
+autoregressive rollout. Retraining on another GPU can give slightly different weights.
+
+## Data
+
+Each of the six graph settings (graph seeds 42, 43, 44 × KNN4, KNN6) has 28 training,
+4 validation, 8 in-distribution probe and 8 larger-step evaluation trajectories. The split is
+by trajectory: every trajectory has its own initial-condition seed, the evaluation
+trajectories use a larger snapshot CFL (0.85, and 1.0 and 1.2 for Table 11), only the training
+and validation splits are read during training, and no normalization statistics exist.
+`python -m hyperbolic_gnn.analysis.data_audit` checks this on any data tree;
+[`docs/DATA.md`](docs/DATA.md) describes the data and the audit result.
 
 ## Repository map
 
 ```text
-hyperbolic_gnn/              Scalar Burgers implementation
-hyperbolic_gnn/shallow_water Coupled shallow-water implementation
-configs/                     Paper configurations and random seeds
-scripts/                     Smoke test and numerical-result verification
-data/samples/                Small sample trajectory
-checkpoints/samples/         Small representative checkpoint
-results/                     Compact evidence and source result summaries
-assets/                      Final project figure and rollout videos
-docs/                        Naming and release-asset documentation
+hyperbolic_gnn/                 models, data generation, training, evaluation, metrics
+hyperbolic_gnn/shallow_water/   coupled shallow-water extension (Appendix A.2)
+hyperbolic_gnn/analysis/        analyses behind every table, and the number check
+configs/                        experiment settings; cross-graph protocol
+scripts/                        smoke test, experiment matrices, release reproduction
+results/                        setting-level result tables and the recomputed numbers
+data/samples/, checkpoints/samples/   one trajectory and one checkpoint per system
+docs/                           names, data, release assets
+tests/                          checks of the paper's definitions
 ```
-
-Primary datasets and checkpoints are kept outside normal Git history and
-distributed as [release assets](https://github.com/Jinyoung-Jeong/hyperbolic-gnn/releases/tag/v0.1.0).
-See [`docs/RELEASE_ASSETS.md`](docs/RELEASE_ASSETS.md) for extraction instructions.
-
-## Model names
-
-The public interface follows the manuscript:
-
-| Identifier | Representation |
-|---|---|
-| `raw_no_cfl` | Raw-edge, no CFL |
-| `raw_abs_cfl` | Raw-edge + \|CFL\| |
-| `geometry_no_cfl` | Geometry-organized, no CFL |
-| `geometry_abs_cfl` | Geometry-organized + \|CFL\| |
-| `flux_no_cfl` | Flux-organized, no CFL |
-| `flux_abs_cfl` | Flux-organized + \|CFL\| |
-
-Historical identifiers remain only as loader aliases for the original
-checkpoints. See [`docs/NAMING.md`](docs/NAMING.md).
-
-## Installation
-
-The reported runs used Python 3.11.15 and PyTorch 2.10.0+cu128. Install a
-PyTorch build suitable for the target machine, then install the package:
-
-```bash
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install -e .
-```
-
-## Smoke test
-
-The smoke test loads an original paper checkpoint and performs a two-step
-rollout on the packaged scalar sample:
-
-```bash
-python scripts/smoke_test.py
-```
-
-## Scalar Burgers benchmark
-
-Generate one data setting:
-
-```bash
-python -m hyperbolic_gnn.generate_data \
-  --output-root generated_data/seed42/data_scalar_knn4 \
-  --nx 128 --ny 128 --num-nodes 1024 --num-frames 64 \
-  --reference-solver weno5_ssprk3 --reference-internal-cfl 0.25 \
-  --knn 4 --cfl 0.55 --ood-cfl 0.85 --alpha 0.5 \
-  --init-max-mode 5 --jitter 0.35 \
-  --num-trajectories 48 --num-ood-trajectories 8 \
-  --num-val-trajectories 4 --num-probe-trajectories 8 \
-  --split-mode trajectory --seed 42
-```
-
-Train and evaluate Geometry-organized + \|CFL\|:
-
-```bash
-python -m hyperbolic_gnn.train \
-  --train-dir generated_data/seed42/data_scalar_knn4/train \
-  --validation-dir generated_data/seed42/data_scalar_knn4/val \
-  --output-dir outputs/scalar_geometry_abs_cfl \
-  --model geometry_abs_cfl --epochs 120 --message-passing-steps 4 \
-  --seed 42 --device cuda
-
-python -m hyperbolic_gnn.evaluate \
-  --data-dir generated_data/seed42/data_scalar_knn4/probe_ood \
-  --checkpoint outputs/scalar_geometry_abs_cfl/best.pt \
-  --output-dir outputs/scalar_geometry_abs_cfl_ood \
-  --steps 30 --device cuda
-```
-
-Training uses one-step MSE. The validation checkpoint criterion combines
-one-step MSE with an eight-step rollout MSE; the rollout term is not part of
-the training loss. Evaluation uses a 30-step autoregressive rollout.
-
-## Shallow-water extension
-
-The shallow-water state is `[h, hu, hv]`. Geometry-organized + \|CFL\| adds
-the magnitudes associated with the three edge-normal characteristic speeds
-`u_n-c`, `u_n`, and `u_n+c`. The public commands accept the same model names as
-the scalar experiment. The matched MeshGraphNet-style comparison is exposed as
-`mgn_style`; it is a same-backbone baseline, not a reproduction of an official
-MeshGraphNet implementation.
-
-```bash
-python -m hyperbolic_gnn.shallow_water.reference --selftest
-python -m hyperbolic_gnn.shallow_water.data \
-  --out-root generated_data/shallow_water --seed 42 --knn 4 \
-  --ic-mode shock_dominated
-python -m hyperbolic_gnn.shallow_water.train \
-  --data-dir generated_data/shallow_water/seed42/data_swe_knn4 \
-  --out-dir outputs/shallow_water_geometry_abs_cfl \
-  --model geometry_abs_cfl --epochs 120 --seed 42 --device cuda
-python -m hyperbolic_gnn.shallow_water.evaluate \
-  --data-dir generated_data/shallow_water/seed42/data_swe_knn4 \
-  --run-dir outputs/shallow_water_geometry_abs_cfl \
-  --model geometry_abs_cfl --rollout-steps 30 --device cuda
-```
-
-Exact settings are recorded in `configs/scalar_burgers.json` and
-`configs/shallow_water.json`.
-
-## Reproducibility and release safety
-
-- Paper graph seeds are 42, 43, and 44; both KNN4 and KNN6 are evaluated.
-- Dataset and checkpoint archives have SHA-256 checksums.
-- Run `python scripts/verify_checksums.py` to verify the repository files.
-- All public commands use relative paths.
-- No credentials are required; `.env`, private keys, logs, and local outputs
-  are ignored.
-- CUDA retraining can show small platform-dependent differences.
-
-### Frozen-checkpoint evaluation on unseen graphs
-
-The final appendix also evaluates the two Geometry-organized models on unseen
-periodic graphs with 576, 1024, and 2304 nodes, without retraining. The original
-1024-node graph is included as a reproduction check. The released case-level
-results cover all 384 rollouts; see `results/cross_graph/README.md`.
-
-After extracting the scalar data and checkpoint archives at the repository root:
-
-```bash
-python scripts/evaluate_cross_graph.py --device cpu
-python scripts/check_cross_graph_results.py
-```
-
-The first command reruns the frozen models and saves new results under
-`outputs/cross_graph/`. The second checks the released table against its
-case-level results without running inference. Use `--device cuda` for GPU
-evaluation on an available device. No GPU index is hard-coded.
 
 ## Citation and license
 
-Citation metadata are provided in `CITATION.cff`. The source code is released
-under the [MIT License](LICENSE).
+Please cite the paper (metadata in [`CITATION.cff`](CITATION.cff)). The code is released under
+the [MIT License](LICENSE).

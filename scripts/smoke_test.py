@@ -1,3 +1,12 @@
+"""Load the packaged sample checkpoints and run short rollouts on the packaged sample trajectories.
+
+    python scripts/smoke_test.py [--device cpu]
+
+The scalar sample is Geometry-organized + |CFL| (seed 42, KNN4) on a larger-step
+evaluation trajectory; the shallow-water sample is Geometry-organized + |CFL|
+(seed 43, KNN6) on an evaluation trajectory at snapshot CFL 0.85.
+"""
+
 from __future__ import annotations
 
 import argparse
@@ -5,72 +14,49 @@ import json
 import sys
 from pathlib import Path
 
-import numpy as np
-import torch
-
 ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT))
 
-from hyperbolic_gnn.data import load_torch_file
-from hyperbolic_gnn.evaluate import load_model, rollout
-from hyperbolic_gnn.shallow_water.model import ModelConfig, build_model
+import torch  # noqa: E402
+
+from hyperbolic_gnn.data import load_trajectory, predict  # noqa: E402
+from hyperbolic_gnn.metrics import rollout_metrics  # noqa: E402
+from hyperbolic_gnn.model import load_checkpoint  # noqa: E402
+from hyperbolic_gnn.shallow_water import trajectories as water_trajectories  # noqa: E402
+from hyperbolic_gnn.shallow_water.model import load_checkpoint as load_water_checkpoint  # noqa: E402
+from hyperbolic_gnn.workflow import rollout  # noqa: E402
 
 
 def main() -> None:
-    root = ROOT
-    data_path = root / "data" / "samples" / "scalar_burgers_seed42_knn4_ood.pt"
-    checkpoint_path = root / "checkpoints" / "samples" / "scalar_geometry_abs_cfl_seed42_knn4.pt"
-    parser = argparse.ArgumentParser(description="Load the released sample weights and run finite predictions.")
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--device", default="cpu")
+    parser.add_argument("--steps", type=int, default=30)
     device = torch.device(parser.parse_args().device)
-    model, _ = load_model(checkpoint_path, device)
-    result = rollout(model, load_torch_file(data_path), 2, device)
-    assert result["steps"] == 2
-    assert np.isfinite(result["prediction"]).all(), "Nonfinite scalar prediction"
-    assert np.isfinite(result["mse"]).all(), "Nonfinite scalar error"
-    scalar_summary = {
-        "status": "PASS",
-        "device": str(device),
-        "steps": result["steps"],
-        "final_step_mse": result["mse"][-1],
-    }
+    steps = parser.parse_args().steps
 
-    swe_data = np.load(
-        root / "data" / "samples" / "shallow_water_shock_seed43_knn6_ood.npz"
-    )
-    swe_checkpoint = torch.load(
-        root
-        / "checkpoints"
-        / "samples"
-        / "shallow_water_geometry_abs_cfl_seed43_knn6.pt",
-        map_location=device,
-        weights_only=True,
-    )
-    swe_model = build_model(
-        "geometry_abs_cfl",
-        ModelConfig(hidden_dim=64, processor_steps=4, aggregation="mean"),
-    ).to(device)
-    swe_model.load_state_dict(swe_checkpoint["model_state"])
-    swe_model.eval()
-    positions = torch.tensor(swe_data["pos"], dtype=torch.float32, device=device)
-    edge_index = torch.tensor(swe_data["edge_index"], dtype=torch.long, device=device)
-    state = torch.tensor(swe_data["field"][0], dtype=torch.float32, device=device)
-    with torch.no_grad():
-        prediction = state + swe_model(
-            positions, edge_index, state, float(swe_data["dt"])
-        )
-    target = torch.tensor(swe_data["field"][1], dtype=torch.float32, device=device)
-    assert torch.isfinite(prediction).all(), "Nonfinite shallow-water prediction"
-    assert torch.isfinite(target).all(), "Nonfinite shallow-water reference"
-    swe_summary = {
+    model, _ = load_checkpoint(ROOT / "checkpoints/samples/scalar_geometry_abs_cfl_seed42_knn4.pt", device)
+    trajectory = load_trajectory(ROOT / "data/samples/scalar_burgers_seed42_knn4_ood.pt")
+    trajectory = {**trajectory, **{key: trajectory[key].to(device) for key in ("positions", "edge_index", "states")}}
+    prediction, reference = rollout(model, predict, trajectory, steps)
+    scalar = rollout_metrics(prediction, reference, trajectory["edge_index"].cpu().numpy(), trajectory["positions"].cpu().numpy())
+    assert torch.isfinite(torch.from_numpy(prediction)).all(), "non-finite scalar prediction"
+
+    water_model, _ = load_water_checkpoint(ROOT / "checkpoints/samples/shallow_water_geometry_abs_cfl_seed43_knn6.pt", device)
+    water = water_trajectories.load_trajectory(ROOT / "data/samples/shallow_water_shock_seed43_knn6_ood.npz")
+    water = {**water, **{key: water[key].to(device) for key in ("positions", "edge_index", "states")}}
+    water_prediction, water_reference = rollout(water_model, water_trajectories.predict, water, steps)
+    water_metrics = rollout_metrics(water_prediction, water_reference, water["edge_index"].cpu().numpy(),
+                                    water["positions"].cpu().numpy())
+    assert (water_prediction[..., 0] > 0).all(), "non-positive predicted water depth"
+
+    print(json.dumps({
         "status": "PASS",
-        "device": str(device),
-        "steps": 1,
-        "one_step_mse": float(torch.mean((prediction - target) ** 2).item()),
-        "minimum_predicted_water_depth": float(prediction[:, 0].min().item()),
-    }
-    print(json.dumps({"scalar_burgers": scalar_summary, "shallow_water": swe_summary}, indent=2))
+        "scalar_burgers": {"model": model.model_name, "steps": int(prediction.shape[0] - 1),
+                           "final_step_mse": scalar["final_step_mse"], "shock_region_mse": scalar["shock_region_mse"]},
+        "shallow_water": {"model": water_model.model_name, "steps": int(water_prediction.shape[0] - 1),
+                          "final_step_mse": water_metrics["final_step_mse"],
+                          "minimum_predicted_depth": float(water_prediction[..., 0].min())},
+    }, indent=2))
 
 
 if __name__ == "__main__":
