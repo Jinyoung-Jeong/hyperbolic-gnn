@@ -1,44 +1,83 @@
 # Courant–Friedrichs–Lewy-aware edge design for graph neural solvers of hyperbolic transport
 
-Code, data and results for the paper **“Courant–Friedrichs–Lewy-aware edge design for graph
-neural solvers of hyperbolic transport”**
-([arXiv:2610.33769](https://arxiv.org/abs/2610.33769)).
+[![arXiv: 2610.33769](https://img.shields.io/badge/arXiv-2610.33769-b31b1b.svg)](https://arxiv.org/abs/2610.33769)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](#quick-start)
+[![PyTorch 2.5+](https://img.shields.io/badge/PyTorch-2.5%2B-ee4c2c.svg)](https://pytorch.org/)
 
-When does a graph neural solver benefit from an **edge-local CFL number**,
-CFL<sub>ij</sub> = a<sub>ij</sub> Δt / d<sub>ij</sub>? At a snapshot CFL of 0.85,
-the mean reduction in final-step mean squared error (MSE) is larger when edge
-direction and length are represented separately. The CFL value is an input
-feature, not a stability constraint. Larger time steps are relative to training
-(snapshot CFL 0.55).
+**Graph neural solvers benefit more from edge-local CFL conditioning when edge direction and length are represented separately.**
 
-The scalar ablation holds the encoder–processor–decoder architecture fixed and varies the edge input:
+[Quick start](#quick-start) · [Results](#at-a-glance) · [Reproduce the paper](#reproduce-the-paper)
+
+<p align="center">
+  <img src="assets/gifs/shallow_water_rollout.gif" width="900" alt="Shallow water: reference depth and Geometry predictions without and with CFL magnitudes, depth error maps, and mean squared error over all three state components.">
+</p>
+
+**Coupled shallow water.** We add three edge-local |CFL| channels to the Geometry model, one per wave family.
+The maps show water depth and its absolute error; the curves show mean squared error (MSE) over <i>h</i>, <i>hu</i> and <i>hv</i>.
+In this [example](assets/README.md), final-step MSE falls by **57.8%** (median across 48 rollouts: 55.7%).
+
+## At a glance
+
+We train models with four message-passing layers at snapshot CFL 0.55 and evaluate
+30-step rollouts at 0.85. Each comparison uses the no-CFL model in the same edge family as its baseline.
+
+- **Scalar Burgers:** Final-step MSE falls by **2.8%** for Raw-edge, **10.4%** for Geometry and **14.4%** for Flux, averaging paired reductions over six graph settings.
+- **Shallow water:** For Geometry, the mean final-step MSE across the six settings falls from **0.0158 to 0.00708** (**55.2%**).
+- **Scalar controls:** Relative to Geometry without CFL, shuffled |CFL| reduces final-step MSE by **1.9%** and a dimension-matched noise channel by **4.6%**, compared with **10.4%** for correctly paired |CFL|.
+
+<p align="center">
+  <img src="assets/figures/results_at_a_glance.png" width="680" alt="Scalar Burgers: mean final-step MSE reductions with six settings per edge family. Raw-edge improves at KNN6 but not at KNN4.">
+</p>
+
+<details>
+<summary><strong>Scalar Burgers rollout: shock formation</strong></summary>
+
+<p align="center">
+  <img src="assets/gifs/scalar_rollout.gif" width="900" alt="Scalar Burgers: reference field, Geometry predictions without and with the edge-local CFL magnitude, absolute errors and MSE over 30 steps.">
+</p>
+
+In this [KNN6 example](assets/README.md), final-step MSE falls by **10.0%**, close to the median of **9.7%** across 48 rollouts.
+
+</details>
+
+## The idea
+
+<p align="center">
+  <img src="assets/figures/overview.png" width="760" alt="From a point-cloud graph to edge-local transport features and a learned node update.">
+</p>
+
+For scalar Burgers, CFL<sub>ij</sub> = a<sub>ij</sub> Δt / d<sub>ij</sub> measures signed
+transport over one snapshot interval in units of edge length. Its magnitude is an input
+feature, not a stability constraint. We keep the encoder–processor–decoder fixed and vary
+how each edge represents the local state and geometry.
 
 | Edge family | Edge input (Table 2) | Effect of + \|CFL\| (scalar Burgers, larger-step evaluation) |
 |---|---|---|
-| Raw-edge | u<sub>i</sub>, u<sub>j</sub>, r<sub>ij</sub>, d<sub>ij</sub> | 2.8 % lower final-step MSE (3/6 settings) |
-| Geometry-organized | u<sub>i</sub>, u<sub>j</sub>, n<sub>ij</sub>, d<sub>ij</sub> | 10.4 % lower (5/6), lowest absolute error |
-| Flux-organized | ū<sub>ij</sub>, δu<sub>ij</sub>, n<sub>ij</sub>, d<sub>ij</sub>, a<sub>ij</sub>, s<sub>ij</sub> | 14.4 % lower (6/6) |
+| Raw-edge | u<sub>i</sub>, u<sub>j</sub>, r<sub>ij</sub>, d<sub>ij</sub> | 2.8% lower final-step MSE (3/6 settings) |
+| Geometry-organized | u<sub>i</sub>, u<sub>j</sub>, n<sub>ij</sub>, d<sub>ij</sub> | 10.4% lower (5/6), lowest mean final-step MSE |
+| Flux-organized | ū<sub>ij</sub>, δu<sub>ij</sub>, n<sub>ij</sub>, d<sub>ij</sub>, a<sub>ij</sub>, s<sub>ij</sub> | 14.4% lower (6/6) |
 
 Percentages average paired reductions over three graph seeds and two connectivities.
-For Raw-edge, mean MSE rises by 2.4% at KNN4 and falls by 8.0% at KNN6.
-
-![Overview](assets/figures/overview.png)
+For Raw-edge, MSE rises by 2.4% on average at KNN4 and falls by 8.0% at KNN6.
 
 Rollout animations: [scalar Burgers](assets/videos/scalar_burgers_rollout.mp4),
 [shallow water](assets/videos/shallow_water_rollout.mp4).
 
-## Install
+## Quick start
 
-Python 3.10 or later with PyTorch. The reported runs used Python 3.11, NumPy 2.4 and
-PyTorch 2.10 with CUDA 12.8 (`environment/`). Install the PyTorch build for your machine,
-then:
+From the repository root, use Python 3.10+ and PyTorch 2.5+. The sample checkpoints
+and trajectories are included. No GPU or release download is needed for these commands.
 
 ```bash
 python -m pip install -e ".[test]"
-python scripts/smoke_test.py          # loads the packaged sample weights and runs 30-step rollouts
-python -m pytest                      # checks the paper's definitions (Table 2, Eqs. 6-17, splits)
-python scripts/verify_checksums.py    # repository manifest: LF-normalized text, byte-exact binaries
+python scripts/smoke_test.py                             # one 30-step rollout per system
+python -m hyperbolic_gnn.analysis.paper_numbers --check   # check 246 values against stored results
 ```
+
+Run `python -m pytest` for the test suite and `python scripts/verify_checksums.py` for
+file integrity. The [reported runs](environment/) used Python 3.11, NumPy 2.4 and
+PyTorch 2.10 with CUDA 12.8.
 
 ## Where the paper is in the code
 
@@ -65,14 +104,11 @@ used by the original experiments, which the loaders still accept.
 
 ## Reproduce the paper
 
-**1. Check the manuscript values against the included results (seconds).**
+**1. Check the manuscript values against the included results.**
 
-```bash
-python -m hyperbolic_gnn.analysis.paper_numbers --check
-```
-
-This aggregates the included measurements and checks 246 targets at the precision printed in
-the manuscript. See [results](results/README.md) for the inputs and definitions. This check
+The last [quick start](#quick-start) command aggregates the included measurements and
+checks 246 targets at the precision printed in the manuscript.
+See [results](results/README.md) for the inputs and definitions. This check
 does not run inference. To repeat just the smooth-grid solver checks in Appendices A.1–A.2:
 
 ```bash
