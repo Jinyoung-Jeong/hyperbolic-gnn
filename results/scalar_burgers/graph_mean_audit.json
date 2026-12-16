@@ -1,0 +1,20 @@
+{
+  "geometry_abs_cfl": {
+    "rollouts": 48,
+    "reference_graph_mean_drift_percent": {
+      "mean": 0.610073562847948,
+      "median": 0.5785227877661678,
+      "max": 1.2611602198528349
+    },
+    "predicted_graph_mean_drift_percent": {
+      "mean": 0.7074303363581506,
+      "median": 0.6625200021010687,
+      "max": 2.1454608970479447
+    },
+    "excess_graph_mean_error_percent": {
+      "mean": 0.6403659484016329,
+      "median": 0.5137316034856256,
+      "max": 1.7269794654963613
+    }
+  }
+}

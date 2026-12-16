@@ -1,0 +1,152 @@
+{
+  "raw_no_cfl": {
+    "rollouts": 48,
+    "reference_graph_mass_drift_percent": {
+      "mean": 0.2707329447501893,
+      "median": 0.21942242093215486,
+      "max": 0.5826271376489931
+    },
+    "predicted_graph_mass_drift_percent": {
+      "mean": 13.945016594881936,
+      "median": 6.624441919621713,
+      "max": 59.76111319242066
+    },
+    "excess_graph_mass_error_percent": {
+      "mean": 13.9556860356956,
+      "median": 6.948948833460312,
+      "max": 59.6985081356934
+    },
+    "all_finite": true,
+    "minimum_predicted_depth": {
+      "mean": 0.49222046323120594,
+      "median": 0.490659236907959,
+      "max": 0.5003638863563538
+    },
+    "all_positive_depth": true
+  },
+  "raw_abs_cfl": {
+    "rollouts": 48,
+    "reference_graph_mass_drift_percent": {
+      "mean": 0.2707329447501893,
+      "median": 0.21942242093215486,
+      "max": 0.5826271376489931
+    },
+    "predicted_graph_mass_drift_percent": {
+      "mean": 30.085505215521213,
+      "median": 30.707936460332448,
+      "max": 65.00077755646987
+    },
+    "excess_graph_mass_error_percent": {
+      "mean": 30.094580805555392,
+      "median": 30.742107478564705,
+      "max": 64.86420729423175
+    },
+    "all_finite": true,
+    "minimum_predicted_depth": {
+      "mean": 0.4964101240038872,
+      "median": 0.49724048376083374,
+      "max": 0.5011588335037231
+    },
+    "all_positive_depth": true
+  },
+  "geometry_no_cfl": {
+    "rollouts": 48,
+    "reference_graph_mass_drift_percent": {
+      "mean": 0.2707329447501893,
+      "median": 0.21942242093215486,
+      "max": 0.5826271376489931
+    },
+    "predicted_graph_mass_drift_percent": {
+      "mean": 4.669237500795833,
+      "median": 1.7654055975803216,
+      "max": 18.56842004106643
+    },
+    "excess_graph_mass_error_percent": {
+      "mean": 4.668390513249505,
+      "median": 1.6719481831626284,
+      "max": 18.505814984339175
+    },
+    "all_finite": true,
+    "minimum_predicted_depth": {
+      "mean": 0.48964449514945346,
+      "median": 0.48873502016067505,
+      "max": 0.5003837943077087
+    },
+    "all_positive_depth": true
+  },
+  "geometry_abs_cfl": {
+    "rollouts": 48,
+    "reference_graph_mass_drift_percent": {
+      "mean": 0.2707329447501893,
+      "median": 0.21942242093215486,
+      "max": 0.5826271376489931
+    },
+    "predicted_graph_mass_drift_percent": {
+      "mean": 1.2288027326137445,
+      "median": 0.83507385392765,
+      "max": 5.535991346565217
+    },
+    "excess_graph_mass_error_percent": {
+      "mean": 1.2561997060833772,
+      "median": 0.8564050013552669,
+      "max": 5.847974013449532
+    },
+    "all_finite": true,
+    "minimum_predicted_depth": {
+      "mean": 0.49158471698562306,
+      "median": 0.49392832815647125,
+      "max": 0.49959608912467957
+    },
+    "all_positive_depth": true
+  },
+  "flux_no_cfl": {
+    "rollouts": 48,
+    "reference_graph_mass_drift_percent": {
+      "mean": 0.2707329447501893,
+      "median": 0.21942242093215486,
+      "max": 0.5826271376489931
+    },
+    "predicted_graph_mass_drift_percent": {
+      "mean": 2.3347973766302483,
+      "median": 1.5949533675460525,
+      "max": 10.853961433378814
+    },
+    "excess_graph_mass_error_percent": {
+      "mean": 2.3490223427067405,
+      "median": 1.5908060768194345,
+      "max": 10.791356376651557
+    },
+    "all_finite": true,
+    "minimum_predicted_depth": {
+      "mean": 0.48328451936443645,
+      "median": 0.4879266321659088,
+      "max": 0.4958239197731018
+    },
+    "all_positive_depth": true
+  },
+  "flux_abs_cfl": {
+    "rollouts": 48,
+    "reference_graph_mass_drift_percent": {
+      "mean": 0.2707329447501893,
+      "median": 0.21942242093215486,
+      "max": 0.5826271376489931
+    },
+    "predicted_graph_mass_drift_percent": {
+      "mean": 2.5865763369497734,
+      "median": 1.747682562221765,
+      "max": 12.440144960461918
+    },
+    "excess_graph_mass_error_percent": {
+      "mean": 2.5974165385010166,
+      "median": 1.7969121736507212,
+      "max": 12.283234082214388
+    },
+    "all_finite": true,
+    "minimum_predicted_depth": {
+      "mean": 0.48060187324881554,
+      "median": 0.4819605201482773,
+      "max": 0.4969375431537628
+    },
+    "all_positive_depth": true
+  }
+}

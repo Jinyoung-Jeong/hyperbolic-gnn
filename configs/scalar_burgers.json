@@ -5,7 +5,10 @@
     "alpha": 0.5
   },
   "reference_data": {
-    "grid": [128, 128],
+    "grid": [
+      128,
+      128
+    ],
     "number_of_graph_nodes": 1024,
     "number_of_snapshots": 64,
     "reference_solver": "WENO5 with Lax-Friedrichs flux splitting and SSP-RK3",
@@ -17,47 +20,124 @@
     "trajectory_split": {
       "train": 28,
       "validation": 4,
-      "in_distribution_evaluation": 8,
-      "larger_step_evaluation": 8
-    }
+      "probe": 8,
+      "probe_ood": 8,
+      "probe_ood_cfl_100": 8,
+      "probe_ood_cfl_120": 8
+    },
+    "snapshot_cfl_sweep": [
+      1.0,
+      1.2
+    ],
+    "trajectory_seed": "graph seed + 1009 * trajectory index"
   },
   "graph_settings": {
-    "seeds": [42, 43, 44],
-    "knn": [4, 6],
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "knn": [
+      4,
+      6
+    ],
     "symmetrized": true,
     "periodic_minimum_image": true
   },
   "models": {
-    "public_names": [
+    "preferred_model": "geometry_abs_cfl",
+    "node_features": [
+      "state",
+      "alpha",
+      "log(snapshot_interval)"
+    ],
+    "edge_features": {
+      "raw_no_cfl": [
+        "source_state",
+        "destination_state",
+        "displacement_x",
+        "displacement_y",
+        "edge_length"
+      ],
+      "raw_abs_cfl": [
+        "source_state",
+        "destination_state",
+        "displacement_x",
+        "displacement_y",
+        "edge_length",
+        "edge_local_cfl_magnitude"
+      ],
+      "geometry_no_cfl": [
+        "source_state",
+        "destination_state",
+        "unit_direction_x",
+        "unit_direction_y",
+        "edge_length"
+      ],
+      "geometry_abs_cfl": [
+        "source_state",
+        "destination_state",
+        "unit_direction_x",
+        "unit_direction_y",
+        "edge_length",
+        "edge_local_cfl_magnitude"
+      ],
+      "flux_no_cfl": [
+        "edge_average_state",
+        "state_jump",
+        "unit_direction_x",
+        "unit_direction_y",
+        "edge_length",
+        "projected_characteristic_speed",
+        "maximum_endpoint_wave_speed"
+      ],
+      "flux_abs_cfl": [
+        "edge_average_state",
+        "state_jump",
+        "unit_direction_x",
+        "unit_direction_y",
+        "edge_length",
+        "projected_characteristic_speed",
+        "maximum_endpoint_wave_speed",
+        "edge_local_cfl_magnitude"
+      ]
+    },
+    "hidden_dimension": 64,
+    "message_passing_steps": 4,
+    "mlp_layers": 2,
+    "aggregation": "mean",
+    "dropout": 0.0,
+    "experiment_matrix": {
+      "L1": [
+        "raw_no_cfl",
+        "raw_signed_cfl",
+        "raw_abs_cfl",
+        "geometry_no_cfl",
+        "geometry_signed_cfl",
+        "geometry_abs_cfl",
+        "flux_no_cfl",
+        "flux_signed_cfl",
+        "flux_abs_cfl"
+      ],
+      "L2": "L1 models + raw/geometry/flux_shuffled_signed_cfl + geometry_noise_control",
+      "L4": "L2 models + raw/geometry/flux_shuffled_abs_cfl",
+      "L6": "L1 models"
+    },
+    "core_models": [
       "raw_no_cfl",
       "raw_abs_cfl",
       "geometry_no_cfl",
       "geometry_abs_cfl",
       "flux_no_cfl",
       "flux_abs_cfl"
-    ],
-    "preferred_model": "geometry_abs_cfl",
-    "node_features": ["state", "alpha", "log(snapshot_interval)"],
-    "edge_features": {
-      "raw_no_cfl": ["source_state", "destination_state", "displacement_x", "displacement_y", "edge_length"],
-      "raw_abs_cfl": ["source_state", "destination_state", "displacement_x", "displacement_y", "edge_length", "edge_local_cfl_magnitude"],
-      "geometry_no_cfl": ["source_state", "destination_state", "unit_direction_x", "unit_direction_y", "edge_length"],
-      "geometry_abs_cfl": ["source_state", "destination_state", "unit_direction_x", "unit_direction_y", "edge_length", "edge_local_cfl_magnitude"],
-      "flux_no_cfl": ["edge_average_state", "state_jump", "unit_direction_x", "unit_direction_y", "edge_length", "projected_characteristic_speed", "maximum_endpoint_wave_speed"],
-      "flux_abs_cfl": ["edge_average_state", "state_jump", "unit_direction_x", "unit_direction_y", "edge_length", "projected_characteristic_speed", "maximum_endpoint_wave_speed", "edge_local_cfl_magnitude"]
-    },
-    "hidden_dimension": 64,
-    "message_passing_steps": 4,
-    "mlp_layers": 2,
-    "aggregation": "mean",
-    "dropout": 0.0
+    ]
   },
   "training": {
     "epochs": 120,
     "objective": "one-step mean-squared error",
     "optimizer": "AdamW",
     "learning_rate": 0.001,
-    "weight_decay": 0.00001,
+    "weight_decay": 1e-05,
     "gradient_norm_clip": 1.0,
     "batch_size": 1,
     "validation_rollout_steps": 8,

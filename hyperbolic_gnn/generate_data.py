@@ -1,9 +1,20 @@
-#!/usr/bin/env python3
-"""Generate the graph trajectories used by the paper's primary experiment.
+"""Generate the scalar Burgers trajectories of one graph setting (Section 2).
 
-The reference solution is advanced on a periodic Cartesian grid with WENO5,
-Lax--Friedrichs flux splitting, and SSP-RK3. Each saved snapshot is then
-interpolated onto one irregular periodic point cloud.
+The reference solution of u_t + div f(u) = 0 with f(u) = (u^2 / 2) (1, alpha)
+is advanced on a periodic 128 x 128 grid with WENO5, Lax-Friedrichs flux
+splitting and SSP-RK3 at solver CFL 0.25. Snapshots are saved every dt, set by
+the snapshot CFL of Eq. (4), and interpolated onto one jittered periodic point
+cloud with a symmetrized KNN graph.
+
+Trajectories are split by trajectory, never by frame: each trajectory has its
+own initial-condition seed, so training, validation, probe and evaluation
+trajectories never share an initial state. The larger-step evaluation
+trajectories use the larger snapshot CFL.
+
+Example (one of the six paper settings):
+
+    python -m hyperbolic_gnn.generate_data --output-root generated_data/seed42/data_scalar_knn4 \
+        --seed 42 --knn 4
 """
 
 from __future__ import annotations
@@ -15,81 +26,16 @@ from pathlib import Path
 import numpy as np
 import torch
 
+from .weno import flux_derivative
 
-def flux_x(u: np.ndarray) -> np.ndarray:
-    return 0.5 * u * u
-
-
-def flux_y(u: np.ndarray, alpha: float) -> np.ndarray:
-    return 0.5 * float(alpha) * u * u
-
-
-def _weno5_left(v: np.ndarray, axis: int, eps: float = 1e-6) -> np.ndarray:
-    """Fifth-order WENO reconstruction to i+1/2 from the left."""
-    fm2 = np.roll(v, 2, axis=axis)
-    fm1 = np.roll(v, 1, axis=axis)
-    f0 = v
-    fp1 = np.roll(v, -1, axis=axis)
-    fp2 = np.roll(v, -2, axis=axis)
-
-    q0 = (2.0 * fm2 - 7.0 * fm1 + 11.0 * f0) / 6.0
-    q1 = (-fm1 + 5.0 * f0 + 2.0 * fp1) / 6.0
-    q2 = (2.0 * f0 + 5.0 * fp1 - fp2) / 6.0
-
-    b0 = (13.0 / 12.0) * (fm2 - 2.0 * fm1 + f0) ** 2 + 0.25 * (fm2 - 4.0 * fm1 + 3.0 * f0) ** 2
-    b1 = (13.0 / 12.0) * (fm1 - 2.0 * f0 + fp1) ** 2 + 0.25 * (fm1 - fp1) ** 2
-    b2 = (13.0 / 12.0) * (f0 - 2.0 * fp1 + fp2) ** 2 + 0.25 * (3.0 * f0 - 4.0 * fp1 + fp2) ** 2
-
-    a0 = 0.1 / (eps + b0) ** 2
-    a1 = 0.6 / (eps + b1) ** 2
-    a2 = 0.3 / (eps + b2) ** 2
-    asum = a0 + a1 + a2
-    return (a0 * q0 + a1 * q1 + a2 * q2) / asum
-
-
-def _weno5_right(v: np.ndarray, axis: int, eps: float = 1e-6) -> np.ndarray:
-    """Fifth-order WENO reconstruction to i+1/2 from the right."""
-    fm1 = np.roll(v, 1, axis=axis)
-    f0 = v
-    fp1 = np.roll(v, -1, axis=axis)
-    fp2 = np.roll(v, -2, axis=axis)
-    fp3 = np.roll(v, -3, axis=axis)
-
-    q0 = (11.0 * fp1 - 7.0 * fp2 + 2.0 * fp3) / 6.0
-    q1 = (2.0 * f0 + 5.0 * fp1 - fp2) / 6.0
-    q2 = (-fm1 + 5.0 * f0 + 2.0 * fp1) / 6.0
-
-    b0 = (13.0 / 12.0) * (fp1 - 2.0 * fp2 + fp3) ** 2 + 0.25 * (3.0 * fp1 - 4.0 * fp2 + fp3) ** 2
-    b1 = (13.0 / 12.0) * (f0 - 2.0 * fp1 + fp2) ** 2 + 0.25 * (f0 - fp2) ** 2
-    b2 = (13.0 / 12.0) * (fm1 - 2.0 * f0 + fp1) ** 2 + 0.25 * (fm1 - 4.0 * f0 + 3.0 * fp1) ** 2
-
-    a0 = 0.1 / (eps + b0) ** 2
-    a1 = 0.6 / (eps + b1) ** 2
-    a2 = 0.3 / (eps + b2) ** 2
-    asum = a0 + a1 + a2
-    return (a0 * q0 + a1 * q1 + a2 * q2) / asum
-
-
-def weno5_flux_derivative(
-    u: np.ndarray,
-    flux: np.ndarray,
-    max_speed: float,
-    spacing: float,
-    axis: int,
-) -> np.ndarray:
-    """Return dF/dx from finite-difference WENO5 with LF flux splitting."""
-    a = max(float(max_speed), 1e-12)
-    f_plus = 0.5 * (flux + a * u)
-    f_minus = 0.5 * (flux - a * u)
-    interface_flux = _weno5_left(f_plus, axis=axis) + _weno5_right(f_minus, axis=axis)
-    return (interface_flux - np.roll(interface_flux, 1, axis=axis)) / float(spacing)
+SPLITS = ("train", "val", "probe", "probe_ood")
 
 
 def weno5_rhs(u: np.ndarray, dx: float, dy: float, alpha: float) -> np.ndarray:
-    """Return RHS for u_t = rhs using WENO5 finite differences."""
+    """Right-hand side of u_t = -(u^2/2)_x - (alpha u^2/2)_y."""
     max_abs_u = max(float(np.max(np.abs(u))), 1e-12)
-    dfdx = weno5_flux_derivative(u, flux_x(u), max_abs_u, dx, axis=1)
-    dgdy = weno5_flux_derivative(u, flux_y(u, alpha), abs(float(alpha)) * max_abs_u, dy, axis=0)
+    dfdx = flux_derivative(u, 0.5 * u * u, max_abs_u, dx, axis=1)
+    dgdy = flux_derivative(u, 0.5 * float(alpha) * u * u, abs(float(alpha)) * max_abs_u, dy, axis=0)
     return -(dfdx + dgdy)
 
 
@@ -100,299 +46,218 @@ def ssprk3_step(u: np.ndarray, dt: float, dx: float, dy: float, alpha: float) ->
     return (1.0 / 3.0) * u + (2.0 / 3.0) * (u2 + dt * weno5_rhs(u2, dx, dy, alpha))
 
 
-def reference_dt_from_cfl(u: np.ndarray, dx: float, dy: float, alpha: float, cfl: float) -> float:
+def dt_from_cfl(u: np.ndarray, dx: float, dy: float, alpha: float, cfl: float) -> float:
+    """Time step with max|u| (1/dx + |alpha|/dy) dt = cfl (Eqs. 4-5)."""
     max_u = max(float(np.max(np.abs(u))), 1e-12)
     return float(cfl) / (max_u / float(dx) + abs(float(alpha)) * max_u / float(dy))
 
 
-def make_initial_condition(nx: int, ny: int, seed: int, mean: float, amplitude: float, max_mode: int) -> np.ndarray:
+def initial_condition(nx: int, ny: int, seed: int, amplitude: float, max_mode: int) -> np.ndarray:
+    """Random Fourier field of Eq. (3), normalized to unit standard deviation."""
     rng = np.random.default_rng(seed)
     x = (np.arange(nx) + 0.5) / nx
     y = (np.arange(ny) + 0.5) / ny
     xx, yy = np.meshgrid(x, y, indexing="xy")
     field = np.zeros((ny, nx), dtype=np.float64)
-    terms = max(4, 2 * max_mode)
-    for _ in range(terms):
+    for _ in range(max(4, 2 * max_mode)):
         kx = rng.integers(1, max_mode + 1)
         ky = rng.integers(0, max_mode + 1)
         phase = rng.uniform(0.0, 2.0 * np.pi)
-        coeff = rng.normal()
-        field += coeff * np.sin(2.0 * np.pi * (kx * xx + ky * yy) + phase)
+        coefficient = rng.normal()
+        field += coefficient * np.sin(2.0 * np.pi * (kx * xx + ky * yy) + phase)
     std = float(field.std())
     if std > 1e-12:
         field = field / std
-    return mean + amplitude * field
+    return amplitude * field
 
 
-def simulate_reference(args: argparse.Namespace, seed: int) -> tuple[np.ndarray, float, dict]:
-    nx = int(args.nx)
-    ny = int(args.ny)
-    dx = 1.0 / nx
-    dy = 1.0 / ny
-    u = make_initial_condition(nx, ny, seed, float(args.mean), float(args.amplitude), int(args.init_max_mode))
-    frame_dt = reference_dt_from_cfl(u, dx, dy, float(args.alpha), float(args.cfl))
-    internal_cfl = float(args.reference_internal_cfl)
-    if internal_cfl <= 0.0:
-        raise ValueError("--reference-internal-cfl must be positive")
+def simulate_reference(nx: int, ny: int, seed: int, num_frames: int, alpha: float, snapshot_cfl: float,
+                       amplitude: float = 1.0, max_mode: int = 5, solver_cfl: float = 0.25,
+                       max_substeps: int = 10_000) -> tuple[np.ndarray, float, dict]:
+    """Return [frames, ny, nx] snapshots, the snapshot interval and solver statistics."""
+    if solver_cfl <= 0.0:
+        raise ValueError("solver_cfl must be positive")
+    dx, dy = 1.0 / nx, 1.0 / ny
+    u = initial_condition(nx, ny, seed, amplitude, max_mode)
+    frame_dt = dt_from_cfl(u, dx, dy, alpha, snapshot_cfl)
     frames = [u.copy()]
-    substep_counts = []
-    for _frame in range(1, int(args.num_frames)):
+    substeps = []
+    for _ in range(1, num_frames):
         remaining = float(frame_dt)
         count = 0
         while remaining > 1e-14:
-            sub_dt = min(
-                remaining,
-                reference_dt_from_cfl(u, dx, dy, float(args.alpha), internal_cfl),
-            )
-            u = ssprk3_step(u, sub_dt, dx, dy, float(args.alpha))
+            sub_dt = min(remaining, dt_from_cfl(u, dx, dy, alpha, solver_cfl))
+            u = ssprk3_step(u, sub_dt, dx, dy, alpha)
             remaining -= sub_dt
             count += 1
-            if count > int(args.max_reference_substeps_per_frame):
-                raise RuntimeError(
-                    "Exceeded the maximum number of solver substeps in one "
-                    "snapshot interval. Increase the limit or solver CFL."
-                )
-        substep_counts.append(count)
+            if count > max_substeps:
+                raise RuntimeError("Exceeded the solver substep limit in one snapshot interval.")
+        substeps.append(count)
         frames.append(u.copy())
     info = {
-        "reference_solver": "weno5_ssprk3",
-        "reference_internal_cfl": internal_cfl,
-        "frame_dt": float(frame_dt),
-        "substeps_per_saved_frame": substep_counts,
-        "mean_substeps_per_saved_frame": float(np.mean(substep_counts)) if substep_counts else 0.0,
-        "max_substeps_per_saved_frame": int(max(substep_counts)) if substep_counts else 0,
+        "reference_solver": "weno5_lax_friedrichs_ssprk3",
+        "solver_cfl": float(solver_cfl),
+        "snapshot_interval": float(frame_dt),
+        "mean_substeps_per_snapshot": float(np.mean(substeps)) if substeps else 0.0,
+        "max_substeps_per_snapshot": int(max(substeps)) if substeps else 0,
     }
     return np.stack(frames, axis=0).astype(np.float32), frame_dt, info
 
 
-def effective_cfl_stats(frames: np.ndarray, dt: float, alpha: float) -> dict:
-    _t, ny, nx = frames.shape
-    dx = 1.0 / nx
-    dy = 1.0 / ny
+def realized_cfl(frames: np.ndarray, dt: float, alpha: float) -> dict:
+    """Snapshot CFL max|u| dt (1/dx + |alpha|/dy) of every saved frame."""
+    _, ny, nx = frames.shape
     max_abs_u = np.max(np.abs(frames), axis=(1, 2)).astype(np.float64)
-    effective_cfl = max_abs_u * float(dt) * (1.0 / dx + abs(float(alpha)) / dy)
-    return {
-        "max_abs_u_per_frame": max_abs_u.tolist(),
-        "effective_cfl_per_frame": effective_cfl.tolist(),
-        "max_effective_cfl": float(np.max(effective_cfl)),
-        "mean_effective_cfl": float(np.mean(effective_cfl)),
-        "p95_effective_cfl": float(np.quantile(effective_cfl, 0.95)),
-    }
+    cfl = max_abs_u * float(dt) * (nx + abs(float(alpha)) * ny)
+    return {"max": float(np.max(cfl)), "mean": float(np.mean(cfl)), "p95": float(np.quantile(cfl, 0.95))}
 
 
 def jittered_point_cloud(num_nodes: int, seed: int, jitter: float) -> np.ndarray:
-    rng = np.random.default_rng(seed)
+    """Square lattice with each node displaced uniformly by up to ``jitter`` lattice spacings (Section 2.3)."""
     side = int(round(np.sqrt(num_nodes)))
     if side * side != num_nodes:
-        pts = rng.random((num_nodes, 2))
-        return pts.astype(np.float32)
-    xs = (np.arange(side) + 0.5) / side
-    yy, xx = np.meshgrid(xs, xs, indexing="ij")
-    pts = np.stack([xx.reshape(-1), yy.reshape(-1)], axis=-1)
-    pts += rng.uniform(-jitter, jitter, size=pts.shape) / side
-    pts %= 1.0
-    return pts.astype(np.float32)
+        raise ValueError("num_nodes must be a perfect square")
+    rng = np.random.default_rng(seed)
+    centers = (np.arange(side) + 0.5) / side
+    yy, xx = np.meshgrid(centers, centers, indexing="ij")
+    points = np.stack([xx.reshape(-1), yy.reshape(-1)], axis=-1)
+    points += rng.uniform(-jitter, jitter, size=points.shape) / side
+    points %= 1.0
+    return points.astype(np.float32)
 
 
-def bilinear_sample(frames: np.ndarray, pos: np.ndarray) -> np.ndarray:
-    """Periodic bilinear sample from [T, ny, nx] to [T, N, 1]."""
-    t, ny, nx = frames.shape
-    x = (pos[:, 0] % 1.0) * nx - 0.5
-    y = (pos[:, 1] % 1.0) * ny - 0.5
+def bilinear_sample(frames: np.ndarray, positions: np.ndarray) -> np.ndarray:
+    """Periodic bilinear interpolation from [T, ny, nx] grids to [T, nodes, 1]."""
+    _, ny, nx = frames.shape
+    x = (positions[:, 0] % 1.0) * nx - 0.5
+    y = (positions[:, 1] % 1.0) * ny - 0.5
     x0 = np.floor(x).astype(np.int64)
     y0 = np.floor(y).astype(np.int64)
     tx = (x - x0).astype(np.float32)
     ty = (y - y0).astype(np.float32)
-    x0m = x0 % nx
-    x1m = (x0 + 1) % nx
-    y0m = y0 % ny
-    y1m = (y0 + 1) % ny
-    vals = []
-    for frame in frames:
-        v00 = frame[y0m, x0m]
-        v10 = frame[y0m, x1m]
-        v01 = frame[y1m, x0m]
-        v11 = frame[y1m, x1m]
-        val = (1 - tx) * (1 - ty) * v00 + tx * (1 - ty) * v10 + (1 - tx) * ty * v01 + tx * ty * v11
-        vals.append(val)
-    return np.stack(vals, axis=0)[..., None].astype(np.float32)
+    x0m, x1m, y0m, y1m = x0 % nx, (x0 + 1) % nx, y0 % ny, (y0 + 1) % ny
+    values = [
+        (1 - tx) * (1 - ty) * frame[y0m, x0m] + tx * (1 - ty) * frame[y0m, x1m]
+        + (1 - tx) * ty * frame[y1m, x0m] + tx * ty * frame[y1m, x1m]
+        for frame in frames
+    ]
+    return np.stack(values, axis=0)[..., None].astype(np.float32)
 
 
-def periodic_knn(pos: np.ndarray, k: int, symmetrize: bool = True) -> np.ndarray:
-    delta = pos[None, :, :] - pos[:, None, :]
+def periodic_knn(positions: np.ndarray, k: int) -> np.ndarray:
+    """Symmetrized periodic K-nearest-neighbor graph as a [2, edges] array."""
+    delta = positions[None, :, :] - positions[:, None, :]
     delta -= np.round(delta)
-    dist2 = np.sum(delta * delta, axis=-1)
-    np.fill_diagonal(dist2, np.inf)
-    nn = np.argpartition(dist2, kth=int(k), axis=1)[:, : int(k)]
-    src = np.repeat(np.arange(pos.shape[0]), int(k))
-    dst = nn.reshape(-1)
-    edges = {(int(i), int(j)) for i, j in zip(src, dst) if i != j}
-    if symmetrize:
-        edges |= {(j, i) for i, j in list(edges)}
-    edge_arr = np.array(sorted(edges), dtype=np.int64).T
-    return edge_arr
+    distance2 = np.sum(delta * delta, axis=-1)
+    np.fill_diagonal(distance2, np.inf)
+    neighbors = np.argpartition(distance2, kth=int(k), axis=1)[:, : int(k)]
+    source = np.repeat(np.arange(positions.shape[0]), int(k))
+    edges = {(int(i), int(j)) for i, j in zip(source, neighbors.reshape(-1)) if i != j}
+    edges |= {(j, i) for i, j in list(edges)}
+    return np.array(sorted(edges), dtype=np.int64).T
 
 
-def split_indices(num_pairs: int, modulo: int = 5) -> dict[str, list[int]]:
-    splits = {"train": [], "val": [], "probe": []}
-    for t in range(num_pairs):
-        r = t % modulo
-        if r in {0, 1, 2}:
-            splits["train"].append(t)
-        elif r == 3:
-            splits["val"].append(t)
-        else:
-            splits["probe"].append(t)
-    return splits
+def trajectory_plan(num_train: int, num_validation: int, num_probe: int, num_evaluation: int) -> list[str]:
+    """Split of trajectory indices: training, validation, probe, then larger-step evaluation."""
+    return ["train"] * num_train + ["val"] * num_validation + ["probe"] * num_probe + ["probe_ood"] * num_evaluation
 
 
-def save_case(path: Path, payload: dict) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    torch.save(payload, path)
-
-
-def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output-root", required=True)
+def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--output-root", required=True, help="folder for one (seed, KNN) setting")
+    parser.add_argument("--seed", type=int, default=42, help="graph seed; trajectory seeds derive from it")
+    parser.add_argument("--knn", type=int, default=6)
     parser.add_argument("--nx", type=int, default=128)
     parser.add_argument("--ny", type=int, default=128)
     parser.add_argument("--num-nodes", type=int, default=1024)
     parser.add_argument("--num-frames", type=int, default=64)
-    parser.add_argument("--steps-per-frame", type=int, default=4, help=argparse.SUPPRESS)
-    parser.add_argument(
-        "--reference-solver",
-        choices=["weno5_ssprk3"],
-        default="weno5_ssprk3",
-        help=argparse.SUPPRESS,
-    )
-    parser.add_argument(
-        "--reference-internal-cfl",
-        type=float,
-        default=0.25,
-        help="Solver CFL used for adaptive WENO5/SSP-RK3 substeps (default: 0.25).",
-    )
-    parser.add_argument("--max-reference-substeps-per-frame", type=int, default=10000)
-    parser.add_argument("--knn", type=int, default=6)
-    parser.add_argument("--directed-knn", action="store_true", help="Do not symmetrize the kNN graph")
-    parser.add_argument("--cfl", type=float, default=0.55, help="Training snapshot CFL.")
     parser.add_argument("--alpha", type=float, default=0.5)
-    parser.add_argument("--mean", type=float, default=0.0)
     parser.add_argument("--amplitude", type=float, default=1.0)
-    parser.add_argument("--init-max-mode", type=int, default=5)
-    parser.add_argument("--jitter", type=float, default=0.35)
-    parser.add_argument("--num-trajectories", type=int, default=5)
-    parser.add_argument("--num-ood-trajectories", type=int, default=1)
-    parser.add_argument("--ood-amplitude", type=float, default=1.0)
-    parser.add_argument(
-        "--ood-cfl",
-        type=float,
-        default=0.85,
-        help="Larger-step evaluation snapshot CFL (default: 0.85).",
-    )
-    parser.add_argument("--split-mode", choices=["frame", "trajectory"], default="trajectory")
-    parser.add_argument("--num-val-trajectories", type=int, default=1)
-    parser.add_argument("--num-probe-trajectories", type=int, default=1)
-    parser.add_argument("--split-modulo", type=int, default=5)
-    parser.add_argument("--seed", type=int, default=42)
-    return parser.parse_args()
+    parser.add_argument("--max-mode", type=int, default=5, help="largest Fourier wavenumber in Eq. (3)")
+    parser.add_argument("--jitter", type=float, default=0.35, help="node jitter in lattice spacings")
+    parser.add_argument("--solver-cfl", type=float, default=0.25)
+    parser.add_argument("--training-snapshot-cfl", type=float, default=0.55)
+    parser.add_argument("--evaluation-snapshot-cfl", type=float, default=0.85)
+    parser.add_argument("--num-train", type=int, default=28)
+    parser.add_argument("--num-validation", type=int, default=4)
+    parser.add_argument("--num-probe", type=int, default=8, help="in-distribution evaluation trajectories")
+    parser.add_argument("--num-evaluation", type=int, default=8, help="larger-step evaluation trajectories")
+    parser.add_argument("--max-substeps", type=int, default=10_000)
+    parser.add_argument("--evaluation-split-name", default="probe_ood",
+                        help="folder name of the larger-step evaluation split; the sweep of Table 11 uses "
+                             "probe_ood_cfl_100 and probe_ood_cfl_120")
+    parser.add_argument("--splits", default=",".join(SPLITS),
+                        help="comma-separated splits to write; e.g. probe_ood alone for the snapshot-CFL sweep "
+                             "(Table 11), whose evaluation trajectories keep their initial conditions")
+    # Names used by earlier versions of this script.
+    aliases = {"--cfl": "training_snapshot_cfl", "--ood-cfl": "evaluation_snapshot_cfl",
+               "--reference-internal-cfl": "solver_cfl", "--init-max-mode": "max_mode",
+               "--num-val-trajectories": "num_validation", "--num-probe-trajectories": "num_probe",
+               "--num-ood-trajectories": "num_evaluation", "--max-reference-substeps-per-frame": "max_substeps"}
+    for flag, destination in aliases.items():
+        kind = float if "cfl" in flag else int
+        parser.add_argument(flag, dest=destination, type=kind, help=argparse.SUPPRESS)
+    parser.add_argument("--num-trajectories", type=int, help=argparse.SUPPRESS)
+    arguments = parser.parse_args(argv)
+    unknown = set(arguments.splits.split(",")) - set(SPLITS)
+    if unknown:
+        parser.error(f"unknown split(s): {', '.join(sorted(unknown))}")
+    if arguments.num_trajectories is not None:  # old interface: total count
+        arguments.num_train = (arguments.num_trajectories - arguments.num_evaluation
+                               - arguments.num_validation - arguments.num_probe)
+    return arguments
 
 
-def main() -> None:
-    args = parse_args()
-    root = Path(args.output_root)
-    for split in ["full", "train", "val", "probe", "probe_ood"]:
-        (root / split).mkdir(parents=True, exist_ok=True)
-        for old in (root / split).glob("*.pt"):
-            old.unlink()
-
-    base_pos = jittered_point_cloud(int(args.num_nodes), int(args.seed), float(args.jitter))
-    edge_index = periodic_knn(base_pos, int(args.knn), symmetrize=not bool(args.directed_knn))
-    train_count = max(1, int(args.num_trajectories) - int(args.num_ood_trajectories))
-    num_val_traj = min(max(0, int(args.num_val_trajectories)), max(0, train_count - 1))
-    num_probe_traj = min(max(0, int(args.num_probe_trajectories)), max(0, train_count - num_val_traj - 1))
-    num_train_traj = train_count - num_val_traj - num_probe_traj
-    records = []
-    for traj in range(int(args.num_trajectories)):
-        is_ood = traj >= train_count
-        local_args = argparse.Namespace(**vars(args))
-        if is_ood:
-            local_args.amplitude = float(args.ood_amplitude)
-            if args.ood_cfl is not None:
-                local_args.cfl = float(args.ood_cfl)
-        seed = int(args.seed) + 1009 * traj
-        dense, dt, reference_info = simulate_reference(local_args, seed)
-        cfl_stats = effective_cfl_stats(dense, dt, float(args.alpha))
-        field = bilinear_sample(dense, base_pos)
-        name = f"ScalarBurgers_traj{traj:03d}"
-        all_indices = list(range(field.shape[0] - 1))
-        frame_splits = split_indices(field.shape[0] - 1, int(args.split_modulo))
+def main(argv: list[str] | None = None) -> None:
+    arguments = parse_arguments(argv)
+    root = Path(arguments.output_root)
+    selected = arguments.splits.split(",")
+    folders = {split: split for split in SPLITS}
+    folders["probe_ood"] = arguments.evaluation_split_name
+    for split in selected:
+        (root / folders[split]).mkdir(parents=True, exist_ok=True)
+    positions = jittered_point_cloud(arguments.num_nodes, arguments.seed, arguments.jitter)
+    edge_index = periodic_knn(positions, arguments.knn)
+    plan = trajectory_plan(arguments.num_train, arguments.num_validation, arguments.num_probe, arguments.num_evaluation)
+    cases = []
+    for index, split in enumerate(plan):
+        if split not in selected:
+            continue
+        snapshot_cfl = arguments.evaluation_snapshot_cfl if split == "probe_ood" else arguments.training_snapshot_cfl
+        trajectory_seed = arguments.seed + 1009 * index
+        frames, dt, info = simulate_reference(
+            arguments.nx, arguments.ny, trajectory_seed, arguments.num_frames, arguments.alpha, snapshot_cfl,
+            arguments.amplitude, arguments.max_mode, arguments.solver_cfl, arguments.max_substeps,
+        )
+        field = bilinear_sample(frames, positions)
+        name = f"ScalarBurgers_traj{index:03d}"
         payload = {
             "case_name": name,
-            "trajectory_index": traj,
-            "trajectory_seed": seed,
-            "pos": torch.from_numpy(base_pos),
+            "split_name": folders[split],
+            "trajectory_index": index,
+            "trajectory_seed": trajectory_seed,
+            "pos": torch.from_numpy(positions),
             "edge_index": torch.from_numpy(edge_index),
             "field": torch.from_numpy(field),
+            "sample_indices": torch.arange(field.shape[0] - 1, dtype=torch.long),
             "dt": float(dt),
-            "alpha": float(args.alpha),
-            "knn": int(args.knn),
-            "cfl_reference": float(local_args.cfl),
-            "reference_solver": str(local_args.reference_solver),
-            "reference_internal_cfl": float(local_args.reference_internal_cfl),
-            "reference_info": reference_info,
-            "effective_cfl_stats": cfl_stats,
-            "split_mode": str(args.split_mode),
+            "alpha": float(arguments.alpha),
+            "knn": int(arguments.knn),
+            "cfl_reference": float(snapshot_cfl),
+            "reference_info": info,
             "pde": "u_t + (u^2/2)_x + (alpha*u^2/2)_y = 0",
         }
-        full_path = root / "full" / f"{name}.pt"
-        save_case(full_path, payload)
-        if is_ood:
-            ood_payload = dict(payload)
-            ood_payload["sample_indices"] = torch.tensor(all_indices, dtype=torch.long)
-            ood_payload["split_name"] = "probe_ood"
-            save_case(root / "probe_ood" / f"{name}.pt", ood_payload)
-        elif args.split_mode == "trajectory":
-            if traj < num_train_traj:
-                split = "train"
-            elif traj < num_train_traj + num_val_traj:
-                split = "val"
-            else:
-                split = "probe"
-            split_payload = dict(payload)
-            split_payload["sample_indices"] = torch.tensor(all_indices, dtype=torch.long)
-            split_payload["split_name"] = split
-            save_case(root / split / f"{name}.pt", split_payload)
-        else:
-            for split, indices in frame_splits.items():
-                split_payload = dict(payload)
-                split_payload["sample_indices"] = torch.tensor(indices, dtype=torch.long)
-                split_payload["split_name"] = split
-                save_case(root / split / f"{name}.pt", split_payload)
-        records.append(
-            {
-                "case_name": name,
-                "role": "probe_ood" if is_ood else "train_val_probe",
-                "seed": seed,
-                "dt": float(dt),
-                "amplitude": float(local_args.amplitude),
-                "cfl": float(local_args.cfl),
-                "reference_solver": str(local_args.reference_solver),
-                "reference_internal_cfl": float(local_args.reference_internal_cfl),
-                "reference_info": reference_info,
-                "effective_cfl_stats": cfl_stats,
-                "num_pairs": int(field.shape[0] - 1),
-                "splits": frame_splits if args.split_mode == "frame" else {"trajectory_role": "probe_ood" if is_ood else split},
-            }
-        )
-
-    metadata = {
-        **vars(args),
-        "edge_count": int(edge_index.shape[1]),
-        "mean_out_degree": float(edge_index.shape[1] / int(args.num_nodes)),
-        "cases": records,
-    }
-    (root / "metadata.json").write_text(json.dumps(metadata, indent=2) + "\n")
-    print(json.dumps(metadata, indent=2))
+        torch.save(payload, root / folders[split] / f"{name}.pt")
+        cases.append({"case_name": name, "split": folders[split], "trajectory_seed": trajectory_seed,
+                      "snapshot_cfl": float(snapshot_cfl), "snapshot_interval": float(dt),
+                      "realized_snapshot_cfl": realized_cfl(frames, dt, arguments.alpha)})
+        print(f"{name} -> {folders[split]}", flush=True)
+    metadata = {**vars(arguments), "edge_count": int(edge_index.shape[1]), "cases": cases}
+    metadata.pop("num_trajectories", None)
+    metadata["output_root"] = root.name
+    # A partial run (e.g. the sweep splits alone) keeps the metadata of the full setting intact.
+    name = "metadata.json" if set(selected) == set(SPLITS) else "metadata_" + "_".join(folders[s] for s in selected) + ".json"
+    (root / name).write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,18 @@
+{
+  "geometry_abs_cfl": {
+    "rollouts": 48,
+    "none_final_step_mse": 0.028081956086680293,
+    "highest_final_step_mse": 0.05644718724458168,
+    "random_final_step_mse": 0.029741061191695433,
+    "highest_increase_percent": 101.00874408587033,
+    "random_increase_percent": 5.908082399580702
+  },
+  "flux_abs_cfl": {
+    "rollouts": 48,
+    "none_final_step_mse": 0.029639638824543606,
+    "highest_final_step_mse": 0.0676398481009528,
+    "random_final_step_mse": 0.03155454318039119,
+    "highest_increase_percent": 128.2073965251644,
+    "random_increase_percent": 6.460619736910953
+  }
+}

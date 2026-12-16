@@ -1,56 +1,36 @@
-"""Dataset utilities shared by training and rollout evaluation."""
+"""Load scalar Burgers trajectories written by :mod:`hyperbolic_gnn.generate_data`."""
 
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any
 
 import torch
-from torch.utils.data import Dataset
 
 
-def load_torch_file(path: str | Path) -> dict[str, Any]:
-    return torch.load(Path(path), map_location="cpu", weights_only=True)
-
-
-class OneStepDataset(Dataset):
-    """All consecutive snapshot pairs stored in a trajectory split."""
-
-    def __init__(self, directory: str | Path) -> None:
-        self.paths = sorted(Path(directory).glob("*.pt"))
-        if not self.paths:
-            raise FileNotFoundError(f"No .pt trajectories found in {directory}")
-        self.trajectories = [load_torch_file(path) for path in self.paths]
-        self.samples: list[tuple[int, int]] = []
-        for trajectory_index, trajectory in enumerate(self.trajectories):
-            state_count = int(trajectory["field"].size(0))
-            indices = trajectory.get("sample_indices", range(state_count - 1))
-            self.samples.extend(
-                (trajectory_index, int(step))
-                for step in indices
-                if 0 <= int(step) < state_count - 1
-            )
-
-    def __len__(self) -> int:
-        return len(self.samples)
-
-    def __getitem__(self, index: int) -> dict[str, Any]:
-        trajectory_index, step = self.samples[index]
-        return {"trajectory": self.trajectories[trajectory_index], "step": step}
-
-
-def collate_one(batch: list[dict[str, Any]]) -> dict[str, Any]:
-    return batch[0]
-
-
-def trajectory_to_device(
-    trajectory: dict[str, Any], device: torch.device
-) -> dict[str, Any]:
+def load_trajectory(path: str | Path) -> dict:
+    """Return one trajectory in the format used by :mod:`hyperbolic_gnn.workflow`."""
+    payload = torch.load(Path(path), map_location="cpu", weights_only=True)
+    states = payload["field"].float()
+    steps = payload.get("sample_indices", torch.arange(states.size(0) - 1))
     return {
-        "pos": trajectory["pos"].to(device=device, dtype=torch.float32),
-        "edge_index": trajectory["edge_index"].to(device=device, dtype=torch.long),
-        "field": trajectory["field"].to(device=device, dtype=torch.float32),
-        "dt": float(trajectory["dt"]),
-        "alpha": float(trajectory["alpha"]),
-        "case_name": trajectory.get("case_name", "trajectory"),
+        "name": payload.get("case_name", Path(path).stem),
+        "positions": payload["pos"].float(),
+        "edge_index": payload["edge_index"].long(),
+        "states": states,
+        "dt": float(payload["dt"]),
+        "snapshot_cfl": float(payload.get("cfl_reference", float("nan"))),
+        "alpha": float(payload["alpha"]),
+        "steps": [int(step) for step in steps if 0 <= int(step) < states.size(0) - 1],
     }
+
+
+def load_split(folder: str | Path) -> list[dict]:
+    paths = sorted(Path(folder).glob("*.pt"))
+    if not paths:
+        raise FileNotFoundError(f"No .pt trajectories in {folder}")
+    return [load_trajectory(path) for path in paths]
+
+
+def predict(model, trajectory: dict, state: torch.Tensor) -> torch.Tensor:
+    """Scalar model increment for one state of ``trajectory``."""
+    return model(trajectory["positions"], trajectory["edge_index"], state, trajectory["alpha"], trajectory["dt"])

@@ -1,0 +1,317 @@
+key,value,reported,status,location,description
+section5.probe.final_step_mse.min,0.005970823204,0.006,match,Section 5 (in-distribution probe),In-distribution probe: lowest final-step MSE of the six core models
+section5.probe.final_step_mse.max,0.008649007501,0.009,match,Section 5 (in-distribution probe),In-distribution probe: highest final-step MSE of the six core models
+table6.raw_no_cfl.final_step_mse.mean,0.03109376303,0.0311,match,Tables 5-6,"Table 5/6: raw_no_cfl final_step_mse, mean"
+table6.raw_no_cfl.final_step_mse.std,0.007212235599,0.0072,match,Tables 5-6,"Table 5/6: raw_no_cfl final_step_mse, std"
+table6.raw_no_cfl.average_rollout_mse.mean,0.01340232874,0.0134,match,Tables 5-6,"Table 5/6: raw_no_cfl average_rollout_mse, mean"
+table6.raw_no_cfl.average_rollout_mse.std,0.002023802258,0.0020,match,Tables 5-6,"Table 5/6: raw_no_cfl average_rollout_mse, std"
+table6.raw_abs_cfl.final_step_mse.mean,0.0303965581,0.0304,match,Table 6,"Table 5/6: raw_abs_cfl final_step_mse, mean"
+table6.raw_abs_cfl.final_step_mse.std,0.008009239001,0.0080,match,Table 6,"Table 5/6: raw_abs_cfl final_step_mse, std"
+table6.raw_abs_cfl.average_rollout_mse.mean,0.01270610075,0.0127,match,Table 6,"Table 5/6: raw_abs_cfl average_rollout_mse, mean"
+table6.raw_abs_cfl.average_rollout_mse.std,0.00293952387,0.0029,match,Table 6,"Table 5/6: raw_abs_cfl average_rollout_mse, std"
+table6.geometry_no_cfl.final_step_mse.mean,0.03132564798,0.0313,match,Tables 5-6,"Table 5/6: geometry_no_cfl final_step_mse, mean"
+table6.geometry_no_cfl.final_step_mse.std,0.006818054403,0.0068,match,Tables 5-6,"Table 5/6: geometry_no_cfl final_step_mse, std"
+table6.geometry_no_cfl.average_rollout_mse.mean,0.01382527225,0.0138,match,Tables 5-6,"Table 5/6: geometry_no_cfl average_rollout_mse, mean"
+table6.geometry_no_cfl.average_rollout_mse.std,0.002307290118,0.0023,match,Tables 5-6,"Table 5/6: geometry_no_cfl average_rollout_mse, std"
+table6.geometry_abs_cfl.final_step_mse.mean,0.02808195678,0.0281,match,Table 6; Section 5.2,"Table 5/6: geometry_abs_cfl final_step_mse, mean"
+table6.geometry_abs_cfl.final_step_mse.std,0.007083369717,0.0071,match,Table 6,"Table 5/6: geometry_abs_cfl final_step_mse, std"
+table6.geometry_abs_cfl.average_rollout_mse.mean,0.01176597193,0.0118,match,Table 6,"Table 5/6: geometry_abs_cfl average_rollout_mse, mean"
+table6.geometry_abs_cfl.average_rollout_mse.std,0.001906694187,0.0019,match,Table 6,"Table 5/6: geometry_abs_cfl average_rollout_mse, std"
+table6.flux_no_cfl.final_step_mse.mean,0.03486538404,0.0349,match,Tables 5-6,"Table 5/6: flux_no_cfl final_step_mse, mean"
+table6.flux_no_cfl.final_step_mse.std,0.007627703945,0.0076,match,Tables 5-6,"Table 5/6: flux_no_cfl final_step_mse, std"
+table6.flux_no_cfl.average_rollout_mse.mean,0.01518017889,0.0152,match,Tables 5-6,"Table 5/6: flux_no_cfl average_rollout_mse, mean"
+table6.flux_no_cfl.average_rollout_mse.std,0.002508303692,0.0025,match,Tables 5-6,"Table 5/6: flux_no_cfl average_rollout_mse, std"
+table6.flux_abs_cfl.final_step_mse.mean,0.02963963976,0.0296,match,Table 6,"Table 5/6: flux_abs_cfl final_step_mse, mean"
+table6.flux_abs_cfl.final_step_mse.std,0.005442360737,0.0054,match,Table 6,"Table 5/6: flux_abs_cfl final_step_mse, std"
+table6.flux_abs_cfl.average_rollout_mse.mean,0.01170915636,0.0117,match,Table 6,"Table 5/6: flux_abs_cfl average_rollout_mse, mean"
+table6.flux_abs_cfl.average_rollout_mse.std,0.001661634135,0.0017,match,Table 6,"Table 5/6: flux_abs_cfl average_rollout_mse, std"
+table6.raw_abs_cfl.delta_final_step_mse,-0.0006972049383,-0.00070,match,Table 6,Table 6: raw + |CFL| vs no CFL: mean difference
+table6.raw_abs_cfl.wins,3/6,3/6,match,Table 6,Table 6: raw + |CFL| vs no CFL: settings won
+table6.raw_abs_cfl.relative_gain,2.790821209,2.8,match,Table 6,Table 6: raw + |CFL| vs no CFL: mean relative gain (%)
+table6.geometry_abs_cfl.delta_final_step_mse,-0.003243691202,-0.00324,match,Table 6,Table 6: geometry + |CFL| vs no CFL: mean difference
+table6.geometry_abs_cfl.wins,5/6,5/6,match,Table 6,Table 6: geometry + |CFL| vs no CFL: settings won
+table6.geometry_abs_cfl.relative_gain,10.42140938,10.4,match,Table 6; Abstract; Sections 1 and 5.2,Table 6: geometry + |CFL| vs no CFL: mean relative gain (%)
+table6.flux_abs_cfl.delta_final_step_mse,-0.005225744278,-0.00523,match,Table 6,Table 6: flux + |CFL| vs no CFL: mean difference
+table6.flux_abs_cfl.wins,6/6,6/6,match,Table 6,Table 6: flux + |CFL| vs no CFL: settings won
+table6.flux_abs_cfl.relative_gain,14.37559155,14.4,match,Table 6; Abstract; Sections 1 and 5.2,Table 6: flux + |CFL| vs no CFL: mean relative gain (%)
+section5_2.lowest_final_step_mse_model,geometry_abs_cfl,geometry_abs_cfl,match,Section 5.2 (lowest absolute error among all evaluated variants),Section 5.2: L4 model with the lowest mean final-step MSE
+table7a.raw.delta_final_step_mse,-0.001703064127,-0.00170,match,Table 7(a),Table 7(a): raw matched vs shuffled abs_cfl: mean difference
+table7a.raw.wins,4/6,4/6,match,Table 7(a),Table 7(a): raw matched vs shuffled abs_cfl: settings won
+table7a.raw.relative_gain,5.902417642,5.9,match,Table 7(a),Table 7(a): raw matched vs shuffled abs_cfl: mean relative gain (%)
+table7b.raw.delta_final_step_mse,-0.0009901142333,-0.00099,match,Table 7(b),Table 7(b): raw matched vs shuffled signed_cfl: mean difference
+table7b.raw.wins,3/6,3/6,match,Table 7(b),Table 7(b): raw matched vs shuffled signed_cfl: settings won
+table7b.raw.relative_gain,1.236389257,1.2,match,Table 7(b),Table 7(b): raw matched vs shuffled signed_cfl: mean relative gain (%)
+table7a.geometry.delta_final_step_mse,-0.002844204842,-0.00284,match,Table 7(a),Table 7(a): geometry matched vs shuffled abs_cfl: mean difference
+table7a.geometry.wins,4/6,4/6,match,Table 7(a),Table 7(a): geometry matched vs shuffled abs_cfl: settings won
+table7a.geometry.relative_gain,8.477826957,8.5,match,Table 7(a),Table 7(a): geometry matched vs shuffled abs_cfl: mean relative gain (%)
+table7b.geometry.delta_final_step_mse,-0.0008651240133,-0.00087,match,Table 7(b),Table 7(b): geometry matched vs shuffled signed_cfl: mean difference
+table7b.geometry.wins,5/6,5/6,match,Table 7(b),Table 7(b): geometry matched vs shuffled signed_cfl: settings won
+table7b.geometry.relative_gain,2.604138038,2.6,match,Table 7(b),Table 7(b): geometry matched vs shuffled signed_cfl: mean relative gain (%)
+table7a.flux.delta_final_step_mse,-0.007708106842,-0.00771,match,Table 7(a),Table 7(a): flux matched vs shuffled abs_cfl: mean difference
+table7a.flux.wins,6/6,6/6,match,Table 7(a),Table 7(a): flux matched vs shuffled abs_cfl: settings won
+table7a.flux.relative_gain,19.82082731,19.8,match,Table 7(a),Table 7(a): flux matched vs shuffled abs_cfl: mean relative gain (%)
+table7b.flux.delta_final_step_mse,-0.003542963603,-0.00354,match,Table 7(b),Table 7(b): flux matched vs shuffled signed_cfl: mean difference
+table7b.flux.wins,5/6,5/6,match,Table 7(b),Table 7(b): flux matched vs shuffled signed_cfl: settings won
+table7b.flux.relative_gain,10.63968481,10.6,match,Table 7(b),Table 7(b): flux matched vs shuffled signed_cfl: mean relative gain (%)
+table8.geometry.delta_final_step_mse,-0.001498224312,-0.00150,match,Table 8,Table 8: geometry |CFL| vs signed CFL: mean difference
+table8.geometry.wins,5/6,5/6,match,Table 8,Table 8: geometry |CFL| vs signed CFL: settings won
+table8.geometry.relative_gain,5.414907812,5.4,match,Table 8; Section 5.3,Table 8: geometry |CFL| vs signed CFL: mean relative gain (%)
+table8.flux.delta_final_step_mse,-0.002692766543,-0.00269,match,Table 8,Table 8: flux |CFL| vs signed CFL: mean difference
+table8.flux.wins,4/6,4/6,match,Table 8,Table 8: flux |CFL| vs signed CFL: settings won
+table8.flux.relative_gain,7.190304108,7.2,match,Table 8; Section 5.3,Table 8: flux |CFL| vs signed CFL: mean relative gain (%)
+table9.raw_no_cfl.shock_region_mse.mean,0.2456910341,0.2457,match,Table 9,"Table 9: raw_no_cfl shock-region MSE, mean"
+table9.raw_no_cfl.shock_region_mse.std,0.05590609082,0.0559,match,Table 9,"Table 9: raw_no_cfl shock-region MSE, std"
+table9.raw_abs_cfl.shock_region_mse.mean,0.2393512783,0.2394,match,Table 9,"Table 9: raw_abs_cfl shock-region MSE, mean"
+table9.raw_abs_cfl.shock_region_mse.std,0.0551914704,0.0552,match,Table 9,"Table 9: raw_abs_cfl shock-region MSE, std"
+table9.geometry_no_cfl.shock_region_mse.mean,0.2509104926,0.2509,match,Table 9,"Table 9: geometry_no_cfl shock-region MSE, mean"
+table9.geometry_no_cfl.shock_region_mse.std,0.05253870053,0.0525,match,Table 9,"Table 9: geometry_no_cfl shock-region MSE, std"
+table9.geometry_abs_cfl.shock_region_mse.mean,0.2309685685,0.2310,match,Table 9; Section 5.3,"Table 9: geometry_abs_cfl shock-region MSE, mean"
+table9.geometry_abs_cfl.shock_region_mse.std,0.05494081736,0.0549,match,Table 9,"Table 9: geometry_abs_cfl shock-region MSE, std"
+table9.flux_no_cfl.shock_region_mse.mean,0.2721570446,0.2722,match,Table 9,"Table 9: flux_no_cfl shock-region MSE, mean"
+table9.flux_no_cfl.shock_region_mse.std,0.05493712078,0.0549,match,Table 9,"Table 9: flux_no_cfl shock-region MSE, std"
+table9.flux_abs_cfl.shock_region_mse.mean,0.2401926619,0.2402,match,Table 9,"Table 9: flux_abs_cfl shock-region MSE, mean"
+table9.flux_abs_cfl.shock_region_mse.std,0.04013502578,0.0401,match,Table 9,"Table 9: flux_abs_cfl shock-region MSE, std"
+section5_3.lowest_shock_region_mse_model,geometry_abs_cfl,geometry_abs_cfl,match,Section 5.3 (lowest pooled shock-region MSE),Section 5.3: core model with the lowest shock-region MSE
+table9.raw_abs_cfl.wins,4/6,4/6,match,Table 9,Table 9: raw + |CFL| wins vs parent
+table9.geometry_abs_cfl.wins,4/6,4/6,match,Table 9,Table 9: geometry + |CFL| wins vs parent
+table9.flux_abs_cfl.wins,6/6,6/6,match,Table 9; Section 5.3,Table 9: flux + |CFL| wins vs parent
+section5_3.tv_ratio.geometry_no_cfl,1.019325135,1.019,match,Section 5.3,"Section 5.3: predicted / reference final-step graph total variation, geometry_no_cfl"
+section5_3.tv_ratio.geometry_abs_cfl,1.004943246,1.005,match,Section 5.3,"Section 5.3: predicted / reference final-step graph total variation, geometry_abs_cfl"
+section5_3.tv_ratio.flux_no_cfl,1.031880154,1.032,match,Section 5.3,"Section 5.3: predicted / reference final-step graph total variation, flux_no_cfl"
+section5_3.tv_ratio.flux_abs_cfl,1.010162571,1.010,match,Section 5.3,"Section 5.3: predicted / reference final-step graph total variation, flux_abs_cfl"
+table11.0.85.raw_no_cfl.final_step_mse.mean,0.03109376303,,,,"Table 11: raw_no_cfl at snapshot CFL 0.85, mean"
+table11.0.85.raw_no_cfl.final_step_mse.std,0.007212235599,,,,"Table 11: raw_no_cfl at snapshot CFL 0.85, std"
+table11.0.85.raw_abs_cfl.final_step_mse.mean,0.0303965581,,,,"Table 11: raw_abs_cfl at snapshot CFL 0.85, mean"
+table11.0.85.raw_abs_cfl.final_step_mse.std,0.008009239001,,,,"Table 11: raw_abs_cfl at snapshot CFL 0.85, std"
+table11.0.85.geometry_no_cfl.final_step_mse.mean,0.03132564798,,,,"Table 11: geometry_no_cfl at snapshot CFL 0.85, mean"
+table11.0.85.geometry_no_cfl.final_step_mse.std,0.006818054403,,,,"Table 11: geometry_no_cfl at snapshot CFL 0.85, std"
+table11.0.85.geometry_abs_cfl.final_step_mse.mean,0.02808195678,,,,"Table 11: geometry_abs_cfl at snapshot CFL 0.85, mean"
+table11.0.85.geometry_abs_cfl.final_step_mse.std,0.007083369717,,,,"Table 11: geometry_abs_cfl at snapshot CFL 0.85, std"
+table11.0.85.flux_no_cfl.final_step_mse.mean,0.03486538404,,,,"Table 11: flux_no_cfl at snapshot CFL 0.85, mean"
+table11.0.85.flux_no_cfl.final_step_mse.std,0.007627703945,,,,"Table 11: flux_no_cfl at snapshot CFL 0.85, std"
+table11.0.85.flux_abs_cfl.final_step_mse.mean,0.02963963976,,,,"Table 11: flux_abs_cfl at snapshot CFL 0.85, mean"
+table11.0.85.flux_abs_cfl.final_step_mse.std,0.005442360737,,,,"Table 11: flux_abs_cfl at snapshot CFL 0.85, std"
+table11.0.85.raw.relative_gain,2.790821209,2.8,match,Table 11; Section 5.4,Table 11 / Figure 6: raw gain at 0.85
+figure6.0.85.raw.relative_gain_sem,2.522760076,,,,Figure 6: SEM of the raw gain at 0.85
+table11.0.85.geometry.relative_gain,10.42140938,10.4,match,Table 11; Section 5.4,Table 11 / Figure 6: geometry gain at 0.85
+figure6.0.85.geometry.relative_gain_sem,3.844764888,,,,Figure 6: SEM of the geometry gain at 0.85
+table11.0.85.flux.relative_gain,14.37559155,14.4,match,Table 11,Table 11 / Figure 6: flux gain at 0.85
+figure6.0.85.flux.relative_gain_sem,2.067915074,,,,Figure 6: SEM of the flux gain at 0.85
+table11.0.85.lowest_transport_organized_model,geometry_abs_cfl,geometry_abs_cfl,match,Section 5.4,Section 5.4: transport-organized model with the lowest final-step MSE at 0.85
+table11.1.0.raw_no_cfl.final_step_mse.mean,0.05092890624,0.0509,match,Table 11,"Table 11: raw_no_cfl at snapshot CFL 1.0, mean"
+table11.1.0.raw_no_cfl.final_step_mse.std,0.009822064457,0.0098,match,Table 11,"Table 11: raw_no_cfl at snapshot CFL 1.0, std"
+table11.1.0.raw_abs_cfl.final_step_mse.mean,0.05032300166,0.0503,match,Table 11,"Table 11: raw_abs_cfl at snapshot CFL 1.0, mean"
+table11.1.0.raw_abs_cfl.final_step_mse.std,0.01126265633,0.0113,match,Table 11,"Table 11: raw_abs_cfl at snapshot CFL 1.0, std"
+table11.1.0.geometry_no_cfl.final_step_mse.mean,0.05248148441,0.0525,match,Table 11,"Table 11: geometry_no_cfl at snapshot CFL 1.0, mean"
+table11.1.0.geometry_no_cfl.final_step_mse.std,0.007750116534,0.0078,match,Table 11,"Table 11: geometry_no_cfl at snapshot CFL 1.0, std"
+table11.1.0.geometry_abs_cfl.final_step_mse.mean,0.04492621505,0.0449,match,Table 11,"Table 11: geometry_abs_cfl at snapshot CFL 1.0, mean"
+table11.1.0.geometry_abs_cfl.final_step_mse.std,0.01034517013,0.0103,match,Table 11,"Table 11: geometry_abs_cfl at snapshot CFL 1.0, std"
+table11.1.0.flux_no_cfl.final_step_mse.mean,0.05834320538,0.0583,match,Table 11,"Table 11: flux_no_cfl at snapshot CFL 1.0, mean"
+table11.1.0.flux_no_cfl.final_step_mse.std,0.009742567358,0.0097,match,Table 11,"Table 11: flux_no_cfl at snapshot CFL 1.0, std"
+table11.1.0.flux_abs_cfl.final_step_mse.mean,0.04990427235,0.0499,match,Table 11,"Table 11: flux_abs_cfl at snapshot CFL 1.0, mean"
+table11.1.0.flux_abs_cfl.final_step_mse.std,0.007531777966,0.0075,match,Table 11,"Table 11: flux_abs_cfl at snapshot CFL 1.0, std"
+table11.1.0.raw.relative_gain,1.476769636,1.5,match,Table 11,Table 11 / Figure 6: raw gain at 1.0
+figure6.1.0.raw.relative_gain_sem,2.907051019,,,,Figure 6: SEM of the raw gain at 1.0
+table11.1.0.geometry.relative_gain,14.94517347,14.9,match,Table 11,Table 11 / Figure 6: geometry gain at 1.0
+figure6.1.0.geometry.relative_gain_sem,4.077329089,,,,Figure 6: SEM of the geometry gain at 1.0
+table11.1.0.flux.relative_gain,14.18335146,14.2,match,Table 11,Table 11 / Figure 6: flux gain at 1.0
+figure6.1.0.flux.relative_gain_sem,2.046350863,,,,Figure 6: SEM of the flux gain at 1.0
+table11.1.0.lowest_transport_organized_model,geometry_abs_cfl,geometry_abs_cfl,match,Section 5.4,Section 5.4: transport-organized model with the lowest final-step MSE at 1.0
+table11.1.2.raw_no_cfl.final_step_mse.mean,0.07760423874,0.0776,match,Table 11,"Table 11: raw_no_cfl at snapshot CFL 1.2, mean"
+table11.1.2.raw_no_cfl.final_step_mse.std,0.01002267839,0.0100,match,Table 11,"Table 11: raw_no_cfl at snapshot CFL 1.2, std"
+table11.1.2.raw_abs_cfl.final_step_mse.mean,0.07742003858,0.0774,match,Table 11,"Table 11: raw_abs_cfl at snapshot CFL 1.2, mean"
+table11.1.2.raw_abs_cfl.final_step_mse.std,0.01202499448,0.0120,match,Table 11,"Table 11: raw_abs_cfl at snapshot CFL 1.2, std"
+table11.1.2.geometry_no_cfl.final_step_mse.mean,0.08153498688,0.0815,match,Table 11,"Table 11: geometry_no_cfl at snapshot CFL 1.2, mean"
+table11.1.2.geometry_no_cfl.final_step_mse.std,0.007410244254,0.0074,match,Table 11,"Table 11: geometry_no_cfl at snapshot CFL 1.2, std"
+table11.1.2.geometry_abs_cfl.final_step_mse.mean,0.06514870355,0.0651,match,Table 11,"Table 11: geometry_abs_cfl at snapshot CFL 1.2, mean"
+table11.1.2.geometry_abs_cfl.final_step_mse.std,0.01172467805,0.0117,match,Table 11,"Table 11: geometry_abs_cfl at snapshot CFL 1.2, std"
+table11.1.2.flux_no_cfl.final_step_mse.mean,0.08968084329,0.0897,match,Table 11,"Table 11: flux_no_cfl at snapshot CFL 1.2, mean"
+table11.1.2.flux_no_cfl.final_step_mse.std,0.009538841634,0.0095,match,Table 11,"Table 11: flux_no_cfl at snapshot CFL 1.2, std"
+table11.1.2.flux_abs_cfl.final_step_mse.mean,0.07508351155,0.0751,match,Table 11,"Table 11: flux_abs_cfl at snapshot CFL 1.2, mean"
+table11.1.2.flux_abs_cfl.final_step_mse.std,0.007505361949,0.0075,match,Table 11,"Table 11: flux_abs_cfl at snapshot CFL 1.2, std"
+table11.1.2.raw.relative_gain,0.2065900671,0.2,match,Table 11; Section 5.4,Table 11 / Figure 6: raw gain at 1.2
+figure6.1.2.raw.relative_gain_sem,3.46854845,,,,Figure 6: SEM of the raw gain at 1.2
+table11.1.2.geometry.relative_gain,20.2874077,20.3,match,Table 11; Section 5.4,Table 11 / Figure 6: geometry gain at 1.2
+figure6.1.2.geometry.relative_gain_sem,4.494509624,,,,Figure 6: SEM of the geometry gain at 1.2
+table11.1.2.flux.relative_gain,16.09973752,16.1,match,Table 11,Table 11 / Figure 6: flux gain at 1.2
+figure6.1.2.flux.relative_gain_sem,2.228167023,,,,Figure 6: SEM of the flux gain at 1.2
+table11.1.2.lowest_transport_organized_model,geometry_abs_cfl,geometry_abs_cfl,match,Section 5.4,Section 5.4: transport-organized model with the lowest final-step MSE at 1.2
+figure7.L1.raw.relative_gain,-4.050720433,,,,Figure 7: raw gain at L1
+figure7.L1.raw.relative_gain_sem,6.364108472,,,,Figure 7: SEM at L1
+figure7.L1.raw.wins,1/6,,,,Figure 7: raw wins at L1
+figure7.L1.geometry.relative_gain,23.54728815,23.5,match,Section 5.4,Figure 7: geometry gain at L1
+figure7.L1.geometry.relative_gain_sem,4.222899062,,,,Figure 7: SEM at L1
+figure7.L1.geometry.wins,6/6,,,,Figure 7: geometry wins at L1
+figure7.L1.flux.relative_gain,21.11138775,,,,Figure 7: flux gain at L1
+figure7.L1.flux.relative_gain_sem,3.950316063,,,,Figure 7: SEM at L1
+figure7.L1.flux.wins,6/6,,,,Figure 7: flux wins at L1
+figure7.L2.raw.relative_gain,3.565627037,,,,Figure 7: raw gain at L2
+figure7.L2.raw.relative_gain_sem,6.161577769,,,,Figure 7: SEM at L2
+figure7.L2.raw.wins,3/6,,,,Figure 7: raw wins at L2
+figure7.L2.geometry.relative_gain,13.92224569,,,,Figure 7: geometry gain at L2
+figure7.L2.geometry.relative_gain_sem,4.949981039,,,,Figure 7: SEM at L2
+figure7.L2.geometry.wins,5/6,,,,Figure 7: geometry wins at L2
+figure7.L2.flux.relative_gain,13.15736496,,,,Figure 7: flux gain at L2
+figure7.L2.flux.relative_gain_sem,5.017788283,,,,Figure 7: SEM at L2
+figure7.L2.flux.wins,5/6,,,,Figure 7: flux wins at L2
+figure7.L4.raw.relative_gain,2.790821209,,,,Figure 7: raw gain at L4
+figure7.L4.raw.relative_gain_sem,2.522760076,,,,Figure 7: SEM at L4
+figure7.L4.raw.wins,3/6,,,,Figure 7: raw wins at L4
+figure7.L4.geometry.relative_gain,10.42140938,,,,Figure 7: geometry gain at L4
+figure7.L4.geometry.relative_gain_sem,3.844764888,,,,Figure 7: SEM at L4
+figure7.L4.geometry.wins,5/6,,,,Figure 7: geometry wins at L4
+figure7.L4.flux.relative_gain,14.37559155,,,,Figure 7: flux gain at L4
+figure7.L4.flux.relative_gain_sem,2.067915074,,,,Figure 7: SEM at L4
+figure7.L4.flux.wins,6/6,,,,Figure 7: flux wins at L4
+figure7.L6.raw.relative_gain,5.688357771,,,,Figure 7: raw gain at L6
+figure7.L6.raw.relative_gain_sem,2.663478148,,,,Figure 7: SEM at L6
+figure7.L6.raw.wins,5/6,,,,Figure 7: raw wins at L6
+figure7.L6.geometry.relative_gain,9.480755666,9.5,match,Section 5.4,Figure 7: geometry gain at L6
+figure7.L6.geometry.relative_gain_sem,3.930431237,,,,Figure 7: SEM at L6
+figure7.L6.geometry.wins,5/6,,,,Figure 7: geometry wins at L6
+figure7.L6.flux.relative_gain,22.36061232,,,,Figure 7: flux gain at L6
+figure7.L6.flux.relative_gain_sem,3.82371063,,,,Figure 7: SEM at L6
+figure7.L6.flux.wins,6/6,,,,Figure 7: flux wins at L6
+section5_4.transport_families_gain_positive_at_every_depth,True,True,match,Section 5.4 and Figure 7,"Section 5.4: Geometry and Flux mean gains are positive at L1, L2, L4 and L6"
+section5.probe.geometry.relative_gain,13.07616972,13.1,match,Section 5,Section 5: geometry at the training snapshot interval (%)
+appendixA1.geometry_minus_raw_gain.mean,7.630588174,7.6,match,Appendix A.1,Appendix A.1: geometry gain minus raw gain (percentage points)
+appendixA1.geometry_minus_raw_gain.larger,6/6,6/6,match,Appendix A.1,Appendix A.1: settings with a larger geometry gain
+section5_3.geometry_no_cfl.overshoot,0.1741044621,0.174,match,Section 5.3,"Section 5.3: mean final-step overshoot, geometry_no_cfl"
+section5_3.geometry_abs_cfl.overshoot,0.05433243017,0.054,match,Section 5.3,"Section 5.3: mean final-step overshoot, geometry_abs_cfl"
+section5_3.geometry.overshoot.wins,6/6,,,,Section 5.3: settings with lower geometry overshoot
+section5_3.geometry_no_cfl.undershoot,0.1641738191,0.164,match,Section 5.3,"Section 5.3: mean final-step undershoot, geometry_no_cfl"
+section5_3.geometry_abs_cfl.undershoot,0.05669488758,0.057,match,Section 5.3,"Section 5.3: mean final-step undershoot, geometry_abs_cfl"
+section5_3.geometry.undershoot.wins,6/6,,,,Section 5.3: settings with lower geometry undershoot
+section5.probe.flux.relative_gain,14.0330088,14.0,match,Section 5,Section 5: flux at the training snapshot interval (%)
+appendixA1.flux_minus_raw_gain.mean,11.58477034,11.6,match,Appendix A.1,Appendix A.1: flux gain minus raw gain (percentage points)
+appendixA1.flux_minus_raw_gain.larger,6/6,6/6,match,Appendix A.1,Appendix A.1: settings with a larger flux gain
+section5_3.flux.overshoot.wins,6/6,,,,Section 5.3: settings with lower flux overshoot
+section5_3.flux.undershoot.wins,6/6,,,,Section 5.3: settings with lower flux undershoot
+section5_2.raw.knn4.relative_gain,-2.400983943,-2.4,match,Section 5.2,Section 5.2: mean Raw gain on KNN4 (%); negative denotes increased MSE
+section5_2.raw.knn4.wins,0/3,,,,Section 5.2: settings with lower Raw final-step MSE on KNN4
+section5_2.raw.knn6.relative_gain,7.982626361,8.0,match,Section 5.2,Section 5.2: mean Raw gain on KNN6 (%); negative denotes increased MSE
+section5_2.raw.knn6.wins,3/3,,,,Section 5.2: settings with lower Raw final-step MSE on KNN6
+appendixA1.noise_vs_parent.wins,5/6,,,,Appendix A.1: random-noise control vs no CFL: settings won
+appendixA1.noise_vs_parent.relative_gain,4.582888413,4.6,match,Appendix A.1,Appendix A.1: random-noise control vs no CFL: mean relative gain (%)
+appendixA1.noise_control.wins,6/6,6/6,match,Appendix A.1,Appendix A.1: Geometry + |CFL| vs dimension-matched random-noise control: settings won
+appendixA1.noise_control.relative_gain,5.924359657,5.9,match,Appendix A.1,Appendix A.1: Geometry + |CFL| vs dimension-matched random-noise control: mean relative gain (%)
+appendixA1.noise_control.seed42.relative_gain,4.185537847,4.2,match,Appendix A.1,"Appendix A.1: mean paired gain over both connectivities, seed 42 (%)"
+appendixA1.noise_control.seed43.relative_gain,7.531527659,7.5,match,Appendix A.1,"Appendix A.1: mean paired gain over both connectivities, seed 43 (%)"
+appendixA1.noise_control.seed44.relative_gain,6.056013463,6.1,match,Appendix A.1,"Appendix A.1: mean paired gain over both connectivities, seed 44 (%)"
+appendixA1.equal_time.raw.step24,5.71896059,5.7,match,Appendix A.1,"Appendix A.1: raw relative gain at matched time, step 24 (%)"
+appendixA1.equal_time.raw.step17,5.695380262,5.7,match,Appendix A.1,"Appendix A.1: raw relative gain at matched time, step 17 (%)"
+appendixA1.equal_time.geometry.step24,14.27821983,14.3,match,Appendix A.1,"Appendix A.1: geometry relative gain at matched time, step 24 (%)"
+appendixA1.equal_time.geometry.step17,30.40789973,30.4,match,Appendix A.1,"Appendix A.1: geometry relative gain at matched time, step 17 (%)"
+appendixA1.equal_time.geometry.larger,6/6,6/6,match,Appendix A.1,Appendix A.1: larger paired geometry gain at snapshot CFL 1.2
+appendixA1.equal_time.flux.step24,22.58118251,22.6,match,Appendix A.1,"Appendix A.1: flux relative gain at matched time, step 24 (%)"
+appendixA1.equal_time.flux.step17,32.6120361,32.6,match,Appendix A.1,"Appendix A.1: flux relative gain at matched time, step 17 (%)"
+appendixA1.equal_time.flux.larger,6/6,6/6,match,Appendix A.1,Appendix A.1: larger paired flux gain at snapshot CFL 1.2
+section4_1.distinct_trajectories,144,144,match,Section 4.1,Section 4.1: distinct trajectories
+section4_1.graph_trajectory_pairs,288,288,match,Section 4.1,Section 4.1: graph trajectory pairs
+appendixA1.training_seeds.paired_wins,18/18,18/18,match,Appendix A.1,Appendix A.1: paired training runs in which Geometry + |CFL| is lower
+appendixA1.training_seeds.wins,6/6,6/6,match,Appendix A.1,Appendix A.1: training-seed repeats averaged within each setting: settings won
+appendixA1.training_seeds.relative_gain,12.89671921,12.9,match,Appendix A.1,Appendix A.1: training-seed repeats averaged within each setting: mean relative gain (%)
+appendixA1.training_seeds.seed42.relative_gain,14.26427687,14.3,match,Appendix A.1,"Appendix A.1: mean paired gain over both connectivities, seed 42 (%)"
+appendixA1.training_seeds.seed43.relative_gain,13.25693651,13.3,match,Appendix A.1,"Appendix A.1: mean paired gain over both connectivities, seed 43 (%)"
+appendixA1.training_seeds.seed44.relative_gain,11.16894425,11.2,match,Appendix A.1,"Appendix A.1: mean paired gain over both connectivities, seed 44 (%)"
+tableA1.raw_no_cfl.final_step_mse,0.03111701309,0.0311,match,Table A.1,"Table A.1: raw_no_cfl final_step_mse, mean over 48 rollouts"
+tableA1.raw_no_cfl.shock_region_mse,0.06172159524,0.0617,match,Table A.1,"Table A.1: raw_no_cfl shock_region_mse, mean over 48 rollouts"
+tableA1.raw_no_cfl.overshoot,0.03053877254,0.0305,match,Table A.1,"Table A.1: raw_no_cfl overshoot, mean over 48 rollouts"
+tableA1.raw_no_cfl.undershoot,0.006083694597,0.00608,match,Table A.1,"Table A.1: raw_no_cfl undershoot, mean over 48 rollouts"
+tableA1.raw_no_cfl.flagged,8/48,8/48,match,Table A.1 note,Table A.1 note: flagged rollouts of raw_no_cfl
+tableA1.raw_no_cfl.flagged_knn6,0/24,0/24,match,Table A.1 note (KNN4),Table A.1 note: flagged KNN6 rollouts of raw_no_cfl
+tableA1.raw_abs_cfl.final_step_mse,0.05913997331,0.0591,match,Table A.1,"Table A.1: raw_abs_cfl final_step_mse, mean over 48 rollouts"
+tableA1.raw_abs_cfl.shock_region_mse,0.06931180884,0.0693,match,Table A.1,"Table A.1: raw_abs_cfl shock_region_mse, mean over 48 rollouts"
+tableA1.raw_abs_cfl.overshoot,0.05218902727,0.0522,match,Table A.1,"Table A.1: raw_abs_cfl overshoot, mean over 48 rollouts"
+tableA1.raw_abs_cfl.undershoot,0.0001343637705,0.000134,match,Table A.1,"Table A.1: raw_abs_cfl undershoot, mean over 48 rollouts"
+tableA1.raw_abs_cfl.flagged,24/48,24/48,match,Table A.1 note,Table A.1 note: flagged rollouts of raw_abs_cfl
+tableA1.raw_abs_cfl.flagged_knn6,0/24,0/24,match,Table A.1 note (all flagged rollouts are KNN4),Table A.1 note: flagged KNN6 rollouts of raw_abs_cfl
+tableA1.geometry_no_cfl.final_step_mse,0.01580929095,0.0158,match,Table A.1,"Table A.1: geometry_no_cfl final_step_mse, mean over 48 rollouts"
+tableA1.geometry_no_cfl.shock_region_mse,0.05907253837,0.0591,match,Table A.1; Appendix A.2,"Table A.1: geometry_no_cfl shock_region_mse, mean over 48 rollouts"
+tableA1.geometry_no_cfl.overshoot,0.02745025108,0.0275,match,Table A.1; Appendix A.2,"Table A.1: geometry_no_cfl overshoot, mean over 48 rollouts"
+tableA1.geometry_no_cfl.undershoot,0.009546129032,0.00955,match,Table A.1,"Table A.1: geometry_no_cfl undershoot, mean over 48 rollouts"
+tableA1.geometry_no_cfl.flagged,0/48,0/48,match,Table A.1 note,Table A.1 note: flagged rollouts of geometry_no_cfl
+tableA1.geometry_no_cfl.flagged_knn6,0/24,,,,Table A.1 note: flagged KNN6 rollouts of geometry_no_cfl
+tableA1.geometry_abs_cfl.final_step_mse,0.007077618219,0.00708,match,Table A.1,"Table A.1: geometry_abs_cfl final_step_mse, mean over 48 rollouts"
+tableA1.geometry_abs_cfl.shock_region_mse,0.03520985726,0.0352,match,Table A.1; Appendix A.2,"Table A.1: geometry_abs_cfl shock_region_mse, mean over 48 rollouts"
+tableA1.geometry_abs_cfl.overshoot,0.006645455956,0.00665,match,Table A.1; Appendix A.2,"Table A.1: geometry_abs_cfl overshoot, mean over 48 rollouts"
+tableA1.geometry_abs_cfl.undershoot,0.008148362239,0.00815,match,Table A.1,"Table A.1: geometry_abs_cfl undershoot, mean over 48 rollouts"
+tableA1.geometry_abs_cfl.flagged,0/48,0/48,match,Table A.1 note,Table A.1 note: flagged rollouts of geometry_abs_cfl
+tableA1.geometry_abs_cfl.flagged_knn6,0/24,,,,Table A.1 note: flagged KNN6 rollouts of geometry_abs_cfl
+tableA1.flux_no_cfl.final_step_mse,0.0114878374,0.0115,match,Table A.1,"Table A.1: flux_no_cfl final_step_mse, mean over 48 rollouts"
+tableA1.flux_no_cfl.shock_region_mse,0.05163806306,0.0516,match,Table A.1,"Table A.1: flux_no_cfl shock_region_mse, mean over 48 rollouts"
+tableA1.flux_no_cfl.overshoot,0.03152055542,0.0315,match,Table A.1,"Table A.1: flux_no_cfl overshoot, mean over 48 rollouts"
+tableA1.flux_no_cfl.undershoot,0.01561550237,0.0156,match,Table A.1,"Table A.1: flux_no_cfl undershoot, mean over 48 rollouts"
+tableA1.flux_no_cfl.flagged,0/48,0/48,match,Table A.1 note,Table A.1 note: flagged rollouts of flux_no_cfl
+tableA1.flux_no_cfl.flagged_knn6,0/24,,,,Table A.1 note: flagged KNN6 rollouts of flux_no_cfl
+tableA1.flux_abs_cfl.final_step_mse,0.007145448966,0.00715,match,Table A.1,"Table A.1: flux_abs_cfl final_step_mse, mean over 48 rollouts"
+tableA1.flux_abs_cfl.shock_region_mse,0.02915198069,0.0292,match,Table A.1,"Table A.1: flux_abs_cfl shock_region_mse, mean over 48 rollouts"
+tableA1.flux_abs_cfl.overshoot,0.01025078446,0.0103,match,Table A.1,"Table A.1: flux_abs_cfl overshoot, mean over 48 rollouts"
+tableA1.flux_abs_cfl.undershoot,0.01840406594,0.0184,match,Table A.1,"Table A.1: flux_abs_cfl undershoot, mean over 48 rollouts"
+tableA1.flux_abs_cfl.flagged,0/48,0/48,match,Table A.1 note,Table A.1 note: flagged rollouts of flux_abs_cfl
+tableA1.flux_abs_cfl.flagged_knn6,0/24,,,,Table A.1 note: flagged KNN6 rollouts of flux_abs_cfl
+tableA1.mgn_style.final_step_mse,0.03466793169,0.0347,match,Table A.1,"Table A.1: mgn_style final_step_mse, mean over 48 rollouts"
+tableA1.mgn_style.shock_region_mse,0.05234382339,0.0523,match,Table A.1,"Table A.1: mgn_style shock_region_mse, mean over 48 rollouts"
+tableA1.mgn_style.overshoot,0.04276456187,0.0428,match,Table A.1,"Table A.1: mgn_style overshoot, mean over 48 rollouts"
+tableA1.mgn_style.undershoot,0.003299925476,0.00330,match,Table A.1,"Table A.1: mgn_style undershoot, mean over 48 rollouts"
+tableA1.mgn_style.flagged,8/48,8/48,match,Table A.1 note,Table A.1 note: flagged rollouts of mgn_style
+tableA1.mgn_style.flagged_knn6,0/24,0/24,match,Table A.1 note (KNN4),Table A.1 note: flagged KNN6 rollouts of mgn_style
+appendixA2.geometry_abs_cfl.final_reduction_vs_parent,55.23127355,55.2,match,Appendix A.2,Appendix A.2: reduction of the mean final-step MSE vs the no-CFL parent (%)
+appendixA2.geometry_abs_cfl.final_reduction_vs_mgn_style,79.58453858,79.6,match,Appendix A.2,Appendix A.2: reduction vs the matched MeshGraphNet-style baseline (%)
+appendixA2.geometry_abs_cfl.overshoot_reduction,75.79091012,75.8,match,Appendix A.2,Appendix A.2: reduction of the mean water-depth overshoot (%)
+appendixA2.geometry_abs_cfl.overshoot_wins,6/6,6/6,match,Appendix A.2,Appendix A.2: settings with a lower overshoot
+appendixA2.geometry_abs_cfl.undershoot_reduction,14.64223654,14.6,match,Appendix A.2,Appendix A.2: reduction of the mean water-depth undershoot (%)
+appendixA2.geometry_abs_cfl.undershoot_wins,3/6,3/6,match,Appendix A.2,Appendix A.2: settings with a lower undershoot
+appendixA2.raw_abs_cfl.final_wins,2/6,2/6,match,Appendix A.2,Appendix A.2: settings in which raw + |CFL| lowers final-step MSE
+appendixA2.flux_abs_cfl.final_wins,6/6,6/6,match,Appendix A.2,Appendix A.2: settings in which flux + |CFL| lowers final-step MSE
+table10.geometry.higher_transport_error_share.mean,73.82856262,73.8,match,Table 10; Section 5.3,Table 10: geometry higher_transport_error_share mean
+table10.geometry.higher_transport_error_share.std,3.907531863,3.9,match,Table 10,Table 10: geometry higher_transport_error_share std
+table10.geometry.higher_transport_relative_gain.mean,10.69036409,10.7,match,Table 10; Section 5.3,Table 10: geometry higher_transport_relative_gain mean
+table10.geometry.higher_transport_relative_gain.std,11.11133145,11.1,match,Table 10,Table 10: geometry higher_transport_relative_gain std
+table10.geometry.lower_transport_relative_gain.mean,0.3765162148,0.4,match,Table 10; Section 5.3,Table 10: geometry lower_transport_relative_gain mean
+table10.geometry.lower_transport_relative_gain.std,8.787247533,8.8,match,Table 10,Table 10: geometry lower_transport_relative_gain std
+table10.geometry.higher_gain_exceeds_lower,6/6,6/6,match,Table 10,Table 10: settings in which the higher-transport half gains more (geometry)
+table10.flux.higher_transport_error_share.mean,73.97934419,74.0,match,Table 10; Section 5.3,Table 10: flux higher_transport_error_share mean
+table10.flux.higher_transport_error_share.std,3.427141076,3.4,match,Table 10,Table 10: flux higher_transport_error_share std
+table10.flux.higher_transport_relative_gain.mean,13.66865907,13.7,match,Table 10; Section 5.3,Table 10: flux higher_transport_relative_gain mean
+table10.flux.higher_transport_relative_gain.std,3.824475798,3.8,match,Table 10,Table 10: flux higher_transport_relative_gain std
+table10.flux.lower_transport_relative_gain.mean,4.293436678,4.3,match,Table 10; Section 5.3,Table 10: flux lower_transport_relative_gain mean
+table10.flux.lower_transport_relative_gain.std,8.07078053,8.1,match,Table 10,Table 10: flux lower_transport_relative_gain std
+table10.flux.higher_gain_exceeds_lower,6/6,6/6,match,Table 10,Table 10: settings in which the higher-transport half gains more (flux)
+section5_3.intervention.geometry_abs_cfl.highest,101.0087441,101.0,match,Section 5.3,"Section 5.3: final-step MSE increase, highest-|CFL| decile replaced (geometry_abs_cfl)"
+section5_3.intervention.geometry_abs_cfl.random,5.9080824,,,,"Section 5.3: final-step MSE increase, equal number of random edges (geometry_abs_cfl)"
+section5_3.intervention.flux_abs_cfl.highest,128.2073965,128.2,match,Section 5.3,"Section 5.3: final-step MSE increase, highest-|CFL| decile replaced (flux_abs_cfl)"
+section5_3.intervention.flux_abs_cfl.random,6.460619737,,,,"Section 5.3: final-step MSE increase, equal number of random edges (flux_abs_cfl)"
+appendixA1.graph_mean.excess_graph_mean_error_percent,0.6403659484,0.64,match,Appendix A.1,"Appendix A.1: excess_graph_mean_error_percent, mean over 48 rollouts"
+appendixA1.graph_mean.predicted_graph_mean_drift_percent,0.7074303364,0.71,match,Appendix A.1,"Appendix A.1: predicted_graph_mean_drift_percent, mean over 48 rollouts"
+appendixA1.graph_mean.reference_graph_mean_drift_percent,0.6100735628,0.61,match,Appendix A.1,"Appendix A.1: reference_graph_mean_drift_percent, mean over 48 rollouts"
+appendixA2.graph_mass_drift_percent,1.228802733,1.23,match,Appendix A.2,Appendix A.2: mean graph-mass drift of Geometry + |CFL|
+appendixA2.edge_models_finite_and_positive,True,True,match,Table A.1 note; Appendix A.2,Appendix A.2: all rollouts of the six edge models finite with positive depth
+appendixA2.positive_excess_highest_transport_decile,35.09345996,35.1,match,Appendix A.2,Appendix A.2: share of the parent's positive excess in the highest-transport decile (%)
+appendixA2.negative_excess_highest_transport_decile,0.3331289148,0.3,match,Appendix A.2,Appendix A.2: share of the parent's negative excess in the highest-transport decile (%)
+solver.scalar.observed_order.min,4.07175753,4.1,match,Appendix A.1,"Nested-grid check, scalar: lowest observed order"
+solver.scalar.observed_order.max,4.623708163,4.6,match,Appendix A.1,"Nested-grid check, scalar: highest observed order"
+solver.shallow_water.observed_order.min,4.933942573,,,,"Nested-grid check, shallow_water: lowest observed order"
+solver.shallow_water.observed_order.max,5.025840256,,,,"Nested-grid check, shallow_water: highest observed order"
+appendixA3.scalar.gnn_ms,1.600184012,1.60,match,Appendix A.3,"Appendix A.3: scalar learned update, median (ms)"
+appendixA3.scalar.weno_ms,21.99959254,22.0,match,Appendix A.3,"Appendix A.3: scalar WENO advance, median (ms)"
+appendixA3.scalar.ratio,13.7481642,13.7,match,Appendix A.3,Appendix A.3: scalar timing ratio
+appendixA3.shallow_water.gnn_ms,1.334083034,1.33,match,Appendix A.3,"Appendix A.3: shallow_water learned update, median (ms)"
+appendixA3.shallow_water.weno_ms,71.02017046,71.0,match,Appendix A.3,"Appendix A.3: shallow_water WENO advance, median (ms)"
+appendixA3.shallow_water.ratio,53.23519501,53.2,match,Appendix A.3,Appendix A.3: shallow_water timing ratio
+tableA2.original_1024.geometry_no_cfl,0.03132564684,0.03133,match,Table A.2,"Table A.2: original_1024, Geometry no CFL"
+tableA2.original_1024.geometry_abs_cfl,0.02808195587,0.02808,match,Table A.2,"Table A.2: original_1024, Geometry + |CFL|"
+tableA2.original_1024.relative_gain,10.42140868,10.4,match,Table A.2,"Table A.2: original_1024, mean paired gain (%)"
+tableA2.original_1024.wins,5/6,5/6,match,Table A.2,"Table A.2: original_1024, wins"
+tableA2.unseen_576.geometry_no_cfl,0.03008118729,0.03008,match,Table A.2,"Table A.2: unseen_576, Geometry no CFL"
+tableA2.unseen_576.geometry_abs_cfl,0.02645985509,0.02646,match,Table A.2,"Table A.2: unseen_576, Geometry + |CFL|"
+tableA2.unseen_576.relative_gain,12.11327431,12.1,match,Table A.2,"Table A.2: unseen_576, mean paired gain (%)"
+tableA2.unseen_576.wins,5/6,5/6,match,Table A.2,"Table A.2: unseen_576, wins"
+tableA2.unseen_1024.geometry_no_cfl,0.03767755304,0.03768,match,Table A.2,"Table A.2: unseen_1024, Geometry no CFL"
+tableA2.unseen_1024.geometry_abs_cfl,0.03269211716,0.03269,match,Table A.2,"Table A.2: unseen_1024, Geometry + |CFL|"
+tableA2.unseen_1024.relative_gain,13.05395514,13.1,match,Table A.2,"Table A.2: unseen_1024, mean paired gain (%)"
+tableA2.unseen_1024.wins,6/6,6/6,match,Table A.2,"Table A.2: unseen_1024, wins"
+tableA2.unseen_2304.geometry_no_cfl,0.07427305229,0.07427,match,Table A.2,"Table A.2: unseen_2304, Geometry no CFL"
+tableA2.unseen_2304.geometry_abs_cfl,0.05842091022,0.05842,match,Table A.2,"Table A.2: unseen_2304, Geometry + |CFL|"
+tableA2.unseen_2304.relative_gain,21.07573624,21.1,match,Table A.2,"Table A.2: unseen_2304, mean paired gain (%)"
+tableA2.unseen_2304.wins,6/6,6/6,match,Table A.2,"Table A.2: unseen_2304, wins"

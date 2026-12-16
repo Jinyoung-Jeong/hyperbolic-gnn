@@ -4,16 +4,28 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "hyperbolic-gnn"
-version = "0.1.0"
-description = "CFL-aware edge design for graph neural solvers of hyperbolic transport"
+version = "0.2.0"
+description = "Courant-Friedrichs-Lewy-aware edge design for graph neural solvers of hyperbolic transport"
 readme = "README.md"
 license = {file = "LICENSE"}
-requires-python = ">=3.11"
+requires-python = ">=3.10"
 dependencies = [
   "numpy>=1.26",
   "torch>=2.5",
-  "scipy>=1.11"
 ]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[project.urls]
+Repository = "https://github.com/Jinyoung-Jeong/hyperbolic-gnn"
+Paper = "https://arxiv.org/abs/2610.33769"
 
 [tool.setuptools.packages.find]
 include = ["hyperbolic_gnn*"]
+
+[tool.setuptools.package-data]
+hyperbolic_gnn = ["shuffle_indices.npz"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

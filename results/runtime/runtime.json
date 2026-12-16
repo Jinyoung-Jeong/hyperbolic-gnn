@@ -1,0 +1,47 @@
+{
+  "scalar": {
+    "nodes": 1024,
+    "directed_edges": 6656,
+    "snapshot_interval": 0.0015423304835851068,
+    "learned_median_seconds": 0.0016001840122044086,
+    "reference_median_seconds": 0.021999592543579638,
+    "learned_device": "cuda",
+    "learned_hardware": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
+    "reference_hardware": "server CPU (NumPy, x86_64)",
+    "reference_median_internal_substeps": 4.0,
+    "warmup": 10,
+    "repeats": 100,
+    "environment": {
+      "platform": "Linux-6.8.0-136-generic-x86_64-with-glibc2.35",
+      "python": "3.11.15",
+      "numpy": "2.4.2",
+      "torch": "2.10.0+cu128",
+      "cuda_available": true,
+      "cuda_runtime": "12.8"
+    },
+    "case": "Geometry + |CFL| (L4), graph seed 42, KNN6, evaluation trajectory 040, snapshot CFL 0.85"
+  },
+  "shallow_water": {
+    "nodes": 1024,
+    "directed_edges": 6648,
+    "snapshot_interval": 0.0030998955480754375,
+    "learned_median_seconds": 0.0013340830337256193,
+    "reference_median_seconds": 0.07102017046418041,
+    "learned_device": "cuda",
+    "learned_hardware": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
+    "reference_hardware": "server CPU (NumPy, x86_64)",
+    "reference_median_internal_substeps": 4.0,
+    "warmup": 10,
+    "repeats": 100,
+    "environment": {
+      "platform": "Linux-6.8.0-136-generic-x86_64-with-glibc2.35",
+      "python": "3.11.15",
+      "numpy": "2.4.2",
+      "torch": "2.10.0+cu128",
+      "cuda_available": true,
+      "cuda_runtime": "12.8"
+    },
+    "case": "Geometry + |CFL| (L4), graph seed 42, KNN6, smooth-regime trajectory 420041, snapshot CFL 0.85"
+  },
+  "note": "Original measurement reported in Appendix A.3. Implementation-specific: the learned update runs on the GPU, the NumPy WENO solver on the CPU."
+}
