@@ -29,7 +29,8 @@ def main(argv: list[str] | None = None) -> None:
     for name, folder in splits:
         trajectories = [{**t, "positions": t["positions"].to(device), "edge_index": t["edge_index"].to(device),
                          "states": t["states"].to(device)} for t in load_split(folder)]
-        summary = evaluate(model, predict, trajectories, arguments.steps, output_dir / f"rollout_{name}")
+        summary = evaluate(model, predict, trajectories, arguments.steps, output_dir / f"rollout_{name}",
+                           checkpoint=checkpoint, skip_complete=arguments.skip_complete)
         print(json.dumps({name: {k: v for k, v in summary.items() if k != "trajectories"}}, indent=2))
 
 

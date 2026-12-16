@@ -61,6 +61,19 @@ def test_edge_local_cfl_matches_eqs_6_to_9():
     assert math.isclose(float(q["abs_cfl"]), abs(a) * dt / d, rel_tol=1e-5)
 
 
+def test_reference_shuffle_is_device_independent():
+    from hyperbolic_gnn.model import fixed_edge_permutation
+    archive = ROOT / "hyperbolic_gnn" / "shuffle_indices.npz"
+    with np.load(archive, allow_pickle=False) as indices:
+        assert set(map(int, indices.files)) == {4634, 4640, 4656, 6636, 6646, 6656}
+        for key in indices.files:
+            expected = torch.from_numpy(indices[key]).long()
+            assert torch.equal(expected.sort().values, torch.arange(int(key)))
+            for device in ["cpu"] + (["cuda"] if torch.cuda.is_available() else []):
+                actual = fixed_edge_permutation(int(key), torch.device(device))
+                assert torch.equal(actual.cpu(), expected)
+
+
 def test_shuffled_channel_permutes_the_same_values():
     positions, edges = small_graph()
     state = torch.randn(positions.shape[0], 1)

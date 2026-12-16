@@ -18,6 +18,7 @@ data/scalar_burgers/
 data/shallow_water/
 checkpoints/scalar_burgers/
 checkpoints/shallow_water/
+checkpoints/training_seed_robustness/
 data/seed*/
 data/shock_dominated/
 checkpoints/seed*/

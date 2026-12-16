@@ -1,6 +1,6 @@
 # Results
 
-Setting-level tables behind every number in the paper, and the check that recomputes them.
+Check the manuscript targets against the stored tables and measurements:
 
 ```bash
 python -m hyperbolic_gnn.analysis.paper_numbers --check
@@ -8,9 +8,18 @@ python -m hyperbolic_gnn.analysis.paper_numbers --check
 
 recomputes each reported value from the tables below, writes `paper_numbers.csv` (key,
 recomputed value, printed value, status, location in the paper), and fails if a value differs
-from the manuscript (`manuscript_values.csv`) at the printed precision.
+from the manuscript (`manuscript_values.csv`) at the printed precision. Of 316 computed
+quantities, 246 have a manuscript target. The rest are supporting diagnostics, including
+the direction of the Raw effect by connectivity and the excursion counts by family.
 
-All errors are per-node MSE in normalized field units. A *setting* is one graph seed (42, 43,
+For independent inference use [the checkpoint replay](../README.md#reproduce-the-paper).
+Its output is separate. Without the shuffled-magnitude weights, nine Table 7(a) entries
+and the all-variant L4 ranking are not replayed. Six timings come from separate measurements.
+The replay checks the other 230 targets, including the 36 training-seed checkpoints.
+Skipping the cross-graph evaluation also omits Table A.2.
+
+Field MSE is averaged across nodes and, for shallow water, state components.
+A *setting* is one graph seed (42, 43,
 44) with one connectivity (KNN4, KNN6); each setting value is the mean over its eight evaluation
 trajectories, and the paper's mean ± std, wins and relative gains are taken over the six settings.
 
@@ -18,7 +27,7 @@ trajectories, and the paper's mean ± std, wins and relative gains are taken ove
 |---|---|---|
 | `scalar_burgers/setting_metrics.csv` | Tables 5–9, 11; Figures 6–7; Section 5.3 TV ratio; Appendix A.1 | every scalar model, depth and split: final-step and average rollout MSE, shock-region MSE, overshoot, undershoot, final-step graph total variation (predicted and reference), flagged rollouts |
 | `scalar_burgers/trajectory_metrics.csv` | | the same metrics for each of the 4224 rollouts |
-| `scalar_burgers/stepwise_mse_l4_probe_ood.csv` | Figure 2 | MSE at every rollout step, six core models, L4 |
+| `scalar_burgers/stepwise_mse_l4_probe_ood.csv` | Figure 2, Appendix A.1 | MSE at steps 0–30, six core L4 models, paired snapshot CFL 0.85 and 1.2 |
 | `scalar_burgers/transport_stratified_*` | Table 10 | per-setting and summary values |
 | `scalar_burgers/intervention_*` | Section 5.3 | final-step MSE with no, highest-\|CFL\| and random-edge replacement, per rollout |
 | `scalar_burgers/graph_mean_*` | Appendix A.1 | graph-mean drift of the 48 Geometry + \|CFL\| rollouts |
@@ -47,19 +56,29 @@ trajectories, and the paper's mean ± std, wins and relative gains are taken ove
 * **Runtime.** Hardware-specific; `runtime.json` is the original measurement (GPU learned
   update, CPU WENO). `python -m hyperbolic_gnn.analysis.runtime` repeats it on your hardware.
 
-## Notes on three reported items
+## Interpretation and replay scope
+
+* **Matched physical time.** Compare step 24 at snapshot CFL 0.85 with step 17 at
+  1.2 (24 × 0.85 = 17 × 1.2). The comparison requires paired trajectories and
+  checks the elapsed time from the stored snapshot intervals. Each MSE uses
+  its own reference field. Average over eight trajectories before computing
+  each setting's relative gain.
+* **Seed summaries.** For the repeat study, average the three training seeds
+  within each graph setting before computing the relative reduction. The two
+  connectivities share the same physical trajectories. Results by graph seed
+  are descriptive comparisons, not six independent graph-seed replicates.
 
 * **Random-edge intervention control.** The original experiment drew the random edges with a
   seed taken from Python's per-process string hash, so its draw cannot be replayed. The current
   code seeds it from the setting and trajectory: the highest-|CFL| replacement reproduces the
   reported +101.0 % and +128.2 % exactly, and the random-edge control gives +5.9 % and +6.5 %
   (originally +5.3 % and +6.4 %).
-* **Solver convergence orders.** The script behind the convergence orders quoted in Appendix A.1
-  (4.3–4.9) and A.2 (about fifth order) was not preserved. `solver_checks.json` is a documented
-  nested-grid re-check (grids refined by a factor of three and compared at coinciding points;
-  smooth initial states; three seeds). It gives observed orders of 4.8–4.9 for the shallow-water
-  solver (L1 and L2 norms), consistent with the paper, and 4.1–4.7 for the scalar solver, which
-  overlaps but does not match the printed 4.3–4.9; `paper_numbers --check` lists this difference.
+* **Solver convergence orders.** Each smooth initial field is sampled on a 256 × 256 grid
+  and subsampled at coincident points. Grids evolve independently at solver CFL 0.25.
+  For seeds 42–44, let E(N) be the RMS difference between N and 2N grids at common points.
+  Appendix A.1 reports log₂[E(64)/E(128)] at T = 0.004 for scalar Burgers (4.1–4.6).
+  Appendix A.2 uses log₂[E(32)/E(128)]/2 at T = 0.02 across all three shallow-water
+  components (4.93–5.03). These rates concern smooth fields, not shocks.
 * **Shallow-water flagged rollouts.** A rollout is flagged if any step is non-finite, exceeds 10
   in magnitude or has MSE above 0.05; flagged rollouts are run to step 30 and included in all
   means, as stated in the Table A.1 note.

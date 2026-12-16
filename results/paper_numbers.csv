@@ -139,7 +139,7 @@ table11.1.2.lowest_transport_organized_model,geometry_abs_cfl,geometry_abs_cfl,m
 figure7.L1.raw.relative_gain,-4.050720433,,,,Figure 7: raw gain at L1
 figure7.L1.raw.relative_gain_sem,6.364108472,,,,Figure 7: SEM at L1
 figure7.L1.raw.wins,1/6,,,,Figure 7: raw wins at L1
-figure7.L1.geometry.relative_gain,23.54728815,,,,Figure 7: geometry gain at L1
+figure7.L1.geometry.relative_gain,23.54728815,23.5,match,Section 5.4,Figure 7: geometry gain at L1
 figure7.L1.geometry.relative_gain_sem,4.222899062,,,,Figure 7: SEM at L1
 figure7.L1.geometry.wins,6/6,,,,Figure 7: geometry wins at L1
 figure7.L1.flux.relative_gain,21.11138775,,,,Figure 7: flux gain at L1
@@ -166,26 +166,54 @@ figure7.L4.flux.wins,6/6,,,,Figure 7: flux wins at L4
 figure7.L6.raw.relative_gain,5.688357771,,,,Figure 7: raw gain at L6
 figure7.L6.raw.relative_gain_sem,2.663478148,,,,Figure 7: SEM at L6
 figure7.L6.raw.wins,5/6,,,,Figure 7: raw wins at L6
-figure7.L6.geometry.relative_gain,9.480755666,,,,Figure 7: geometry gain at L6
+figure7.L6.geometry.relative_gain,9.480755666,9.5,match,Section 5.4,Figure 7: geometry gain at L6
 figure7.L6.geometry.relative_gain_sem,3.930431237,,,,Figure 7: SEM at L6
 figure7.L6.geometry.wins,5/6,,,,Figure 7: geometry wins at L6
 figure7.L6.flux.relative_gain,22.36061232,,,,Figure 7: flux gain at L6
 figure7.L6.flux.relative_gain_sem,3.82371063,,,,Figure 7: SEM at L6
 figure7.L6.flux.wins,6/6,,,,Figure 7: flux wins at L6
 section5_4.transport_families_gain_positive_at_every_depth,True,True,match,Section 5.4 and Figure 7,"Section 5.4: Geometry and Flux mean gains are positive at L1, L2, L4 and L6"
+section5.probe.geometry.relative_gain,13.07616972,13.1,match,Section 5,Section 5: geometry at the training snapshot interval (%)
 appendixA1.geometry_minus_raw_gain.mean,7.630588174,7.6,match,Appendix A.1,Appendix A.1: geometry gain minus raw gain (percentage points)
 appendixA1.geometry_minus_raw_gain.larger,6/6,6/6,match,Appendix A.1,Appendix A.1: settings with a larger geometry gain
-appendixA1.geometry_minus_raw_gain.wilcoxon_p,0.03125,0.031,match,Appendix A.1,Appendix A.1: two-sided exact Wilcoxon signed-rank p
+section5_3.geometry_no_cfl.overshoot,0.1741044621,0.174,match,Section 5.3,"Section 5.3: mean final-step overshoot, geometry_no_cfl"
+section5_3.geometry_abs_cfl.overshoot,0.05433243017,0.054,match,Section 5.3,"Section 5.3: mean final-step overshoot, geometry_abs_cfl"
+section5_3.geometry.overshoot.wins,6/6,,,,Section 5.3: settings with lower geometry overshoot
+section5_3.geometry_no_cfl.undershoot,0.1641738191,0.164,match,Section 5.3,"Section 5.3: mean final-step undershoot, geometry_no_cfl"
+section5_3.geometry_abs_cfl.undershoot,0.05669488758,0.057,match,Section 5.3,"Section 5.3: mean final-step undershoot, geometry_abs_cfl"
+section5_3.geometry.undershoot.wins,6/6,,,,Section 5.3: settings with lower geometry undershoot
+section5.probe.flux.relative_gain,14.0330088,14.0,match,Section 5,Section 5: flux at the training snapshot interval (%)
 appendixA1.flux_minus_raw_gain.mean,11.58477034,11.6,match,Appendix A.1,Appendix A.1: flux gain minus raw gain (percentage points)
 appendixA1.flux_minus_raw_gain.larger,6/6,6/6,match,Appendix A.1,Appendix A.1: settings with a larger flux gain
-appendixA1.flux_minus_raw_gain.wilcoxon_p,0.03125,0.031,match,Appendix A.1,Appendix A.1: two-sided exact Wilcoxon signed-rank p
+section5_3.flux.overshoot.wins,6/6,,,,Section 5.3: settings with lower flux overshoot
+section5_3.flux.undershoot.wins,6/6,,,,Section 5.3: settings with lower flux undershoot
+section5_2.raw.knn4.relative_gain,-2.400983943,-2.4,match,Section 5.2,Section 5.2: mean Raw gain on KNN4 (%); negative denotes increased MSE
+section5_2.raw.knn4.wins,0/3,,,,Section 5.2: settings with lower Raw final-step MSE on KNN4
+section5_2.raw.knn6.relative_gain,7.982626361,8.0,match,Section 5.2,Section 5.2: mean Raw gain on KNN6 (%); negative denotes increased MSE
+section5_2.raw.knn6.wins,3/3,,,,Section 5.2: settings with lower Raw final-step MSE on KNN6
+appendixA1.noise_vs_parent.wins,5/6,,,,Appendix A.1: random-noise control vs no CFL: settings won
+appendixA1.noise_vs_parent.relative_gain,4.582888413,4.6,match,Appendix A.1,Appendix A.1: random-noise control vs no CFL: mean relative gain (%)
 appendixA1.noise_control.wins,6/6,6/6,match,Appendix A.1,Appendix A.1: Geometry + |CFL| vs dimension-matched random-noise control: settings won
 appendixA1.noise_control.relative_gain,5.924359657,5.9,match,Appendix A.1,Appendix A.1: Geometry + |CFL| vs dimension-matched random-noise control: mean relative gain (%)
-appendixA1.noise_control.wilcoxon_p,0.03125,0.031,match,Appendix A.1,Appendix A.1: Geometry + |CFL| vs dimension-matched random-noise control: two-sided exact Wilcoxon signed-rank p
+appendixA1.noise_control.seed42.relative_gain,4.185537847,4.2,match,Appendix A.1,"Appendix A.1: mean paired gain over both connectivities, seed 42 (%)"
+appendixA1.noise_control.seed43.relative_gain,7.531527659,7.5,match,Appendix A.1,"Appendix A.1: mean paired gain over both connectivities, seed 43 (%)"
+appendixA1.noise_control.seed44.relative_gain,6.056013463,6.1,match,Appendix A.1,"Appendix A.1: mean paired gain over both connectivities, seed 44 (%)"
+appendixA1.equal_time.raw.step24,5.71896059,5.7,match,Appendix A.1,"Appendix A.1: raw relative gain at matched time, step 24 (%)"
+appendixA1.equal_time.raw.step17,5.695380262,5.7,match,Appendix A.1,"Appendix A.1: raw relative gain at matched time, step 17 (%)"
+appendixA1.equal_time.geometry.step24,14.27821983,14.3,match,Appendix A.1,"Appendix A.1: geometry relative gain at matched time, step 24 (%)"
+appendixA1.equal_time.geometry.step17,30.40789973,30.4,match,Appendix A.1,"Appendix A.1: geometry relative gain at matched time, step 17 (%)"
+appendixA1.equal_time.geometry.larger,6/6,6/6,match,Appendix A.1,Appendix A.1: larger paired geometry gain at snapshot CFL 1.2
+appendixA1.equal_time.flux.step24,22.58118251,22.6,match,Appendix A.1,"Appendix A.1: flux relative gain at matched time, step 24 (%)"
+appendixA1.equal_time.flux.step17,32.6120361,32.6,match,Appendix A.1,"Appendix A.1: flux relative gain at matched time, step 17 (%)"
+appendixA1.equal_time.flux.larger,6/6,6/6,match,Appendix A.1,Appendix A.1: larger paired flux gain at snapshot CFL 1.2
+section4_1.distinct_trajectories,144,144,match,Section 4.1,Section 4.1: distinct trajectories
+section4_1.graph_trajectory_pairs,288,288,match,Section 4.1,Section 4.1: graph trajectory pairs
 appendixA1.training_seeds.paired_wins,18/18,18/18,match,Appendix A.1,Appendix A.1: paired training runs in which Geometry + |CFL| is lower
 appendixA1.training_seeds.wins,6/6,6/6,match,Appendix A.1,Appendix A.1: training-seed repeats averaged within each setting: settings won
 appendixA1.training_seeds.relative_gain,12.89671921,12.9,match,Appendix A.1,Appendix A.1: training-seed repeats averaged within each setting: mean relative gain (%)
-appendixA1.training_seeds.wilcoxon_p,0.03125,0.031,match,Appendix A.1,Appendix A.1: training-seed repeats averaged within each setting: two-sided exact Wilcoxon signed-rank p
+appendixA1.training_seeds.seed42.relative_gain,14.26427687,14.3,match,Appendix A.1,"Appendix A.1: mean paired gain over both connectivities, seed 42 (%)"
+appendixA1.training_seeds.seed43.relative_gain,13.25693651,13.3,match,Appendix A.1,"Appendix A.1: mean paired gain over both connectivities, seed 43 (%)"
+appendixA1.training_seeds.seed44.relative_gain,11.16894425,11.2,match,Appendix A.1,"Appendix A.1: mean paired gain over both connectivities, seed 44 (%)"
 tableA1.raw_no_cfl.final_step_mse,0.03111701309,0.0311,match,Table A.1,"Table A.1: raw_no_cfl final_step_mse, mean over 48 rollouts"
 tableA1.raw_no_cfl.shock_region_mse,0.06172159524,0.0617,match,Table A.1,"Table A.1: raw_no_cfl shock_region_mse, mean over 48 rollouts"
 tableA1.raw_no_cfl.overshoot,0.03053877254,0.0305,match,Table A.1,"Table A.1: raw_no_cfl overshoot, mean over 48 rollouts"
@@ -261,10 +289,10 @@ appendixA2.graph_mass_drift_percent,1.228802733,1.23,match,Appendix A.2,Appendix
 appendixA2.edge_models_finite_and_positive,True,True,match,Table A.1 note; Appendix A.2,Appendix A.2: all rollouts of the six edge models finite with positive depth
 appendixA2.positive_excess_highest_transport_decile,35.09345996,35.1,match,Appendix A.2,Appendix A.2: share of the parent's positive excess in the highest-transport decile (%)
 appendixA2.negative_excess_highest_transport_decile,0.3331289148,0.3,match,Appendix A.2,Appendix A.2: share of the parent's negative excess in the highest-transport decile (%)
-solver.scalar.observed_order.min,4.14450566,4.3,differs (see note),Appendix A.1,"Nested-grid check, scalar: lowest observed order"
-solver.scalar.observed_order.max,4.680540842,4.9,differs (see note),Appendix A.1,"Nested-grid check, scalar: highest observed order"
-solver.shallow_water.observed_order.min,4.790431708,,,,"Nested-grid check, shallow_water: lowest observed order"
-solver.shallow_water.observed_order.max,4.92950116,,,,"Nested-grid check, shallow_water: highest observed order"
+solver.scalar.observed_order.min,4.07175753,4.1,match,Appendix A.1,"Nested-grid check, scalar: lowest observed order"
+solver.scalar.observed_order.max,4.623708163,4.6,match,Appendix A.1,"Nested-grid check, scalar: highest observed order"
+solver.shallow_water.observed_order.min,4.933942573,,,,"Nested-grid check, shallow_water: lowest observed order"
+solver.shallow_water.observed_order.max,5.025840256,,,,"Nested-grid check, shallow_water: highest observed order"
 appendixA3.scalar.gnn_ms,1.600184012,1.60,match,Appendix A.3,"Appendix A.3: scalar learned update, median (ms)"
 appendixA3.scalar.weno_ms,21.99959254,22.0,match,Appendix A.3,"Appendix A.3: scalar WENO advance, median (ms)"
 appendixA3.scalar.ratio,13.7481642,13.7,match,Appendix A.3,Appendix A.3: scalar timing ratio

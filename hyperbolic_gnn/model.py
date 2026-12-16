@@ -23,8 +23,10 @@ u(t + dt) = u(t) + network(...) (Eq. 12).
 from __future__ import annotations
 
 from collections.abc import Callable
+from functools import lru_cache
 from pathlib import Path
 
+import numpy as np
 import torch
 from torch import Tensor
 
@@ -110,12 +112,23 @@ def edge_transport(
     return quantities, source, destination
 
 
+@lru_cache(maxsize=1)
+def _reference_permutations() -> dict[int, Tensor]:
+    # Equal sort keys are common. Freeze the CUDA replay's index vectors, not
+    # the feature values, so CPU sorting cannot change the control assignment.
+    with np.load(Path(__file__).with_name("shuffle_indices.npz"), allow_pickle=False) as data:
+        return {int(n): torch.from_numpy(data[n]).long() for n in data.files}
+
+
 def fixed_edge_permutation(num_edges: int, device: torch.device) -> Tensor:
     """Deterministic permutation used by the shuffled controls.
 
     It preserves the marginal distribution of the channel while detaching each
     value from its edge.
     """
+    saved = _reference_permutations().get(num_edges)
+    if saved is not None:
+        return saved.to(device)
     index = torch.arange(num_edges, device=device, dtype=torch.float32)
     key = torch.sin(index * 12.9898 + 78.233) * 43758.5453
     return torch.argsort(key - torch.floor(key))

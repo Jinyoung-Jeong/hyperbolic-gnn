@@ -24,5 +24,8 @@ Paper = "https://arxiv.org/abs/2610.33769"
 [tool.setuptools.packages.find]
 include = ["hyperbolic_gnn*"]
 
+[tool.setuptools.package-data]
+hyperbolic_gnn = ["shuffle_indices.npz"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]

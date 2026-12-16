@@ -5,13 +5,14 @@ of a subset of edges is replaced by its mean over all edges of the graph at
 that step:
 
 * ``highest``: the 10 % of edges with the largest |CFL| at the current state
-  (recomputed every step), i.e. the fastest local transport;
+  (recomputed every step);
 * ``random``: the same number of edges drawn at random every step (control);
 * ``none``: no replacement.
 
 No model is retrained. A much larger error increase for ``highest`` than for
-``random`` shows that the model uses the conditioning value on high-transport
-edges. The random edges are drawn from a generator seeded by the setting and
+``random`` is consistent with selective use of the conditioning value on
+high-transport edges. The interventions match the number of edges, not the
+size of the change in |CFL|. The random edges are drawn from a generator seeded by the setting and
 trajectory, so the control is reproducible. (The original experiment seeded it
 with Python's per-process string hash, so its random draw cannot be replayed;
 the reported highest-|CFL| effect does not depend on it.)

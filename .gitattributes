@@ -1,2 +1,4 @@
 *.pt binary
 *.npz binary
+*.sh text eol=lf
+*.csv -text whitespace=cr-at-eol

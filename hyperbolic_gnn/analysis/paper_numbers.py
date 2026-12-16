@@ -1,4 +1,4 @@
-"""Recompute every number reported in the paper from the result tables, and check them.
+"""Check the manuscript targets against the included measurements.
 
     python -m hyperbolic_gnn.analysis.paper_numbers                 # write results/paper_numbers.csv
     python -m hyperbolic_gnn.analysis.paper_numbers --check         # also compare with the manuscript
@@ -6,8 +6,7 @@
 Each number has a key such as ``table6.geometry_abs_cfl.relative_gain``. The
 manuscript's printed values are listed in ``results/manuscript_values.csv``;
 ``--check`` rounds each recomputed value to the printed precision and fails if
-any differs, except where ``manuscript_values.csv`` explains a known difference in
-its ``note`` column (such values are listed, not failed). Inputs are the setting-level tables under ``results/`` (see
+any differs. A note never exempts a mismatch. Inputs are the setting-level tables under ``results/`` (see
 ``results/README.md``); the commands that produce them from checkpoints and
 rollouts are listed in the repository README.
 
@@ -28,7 +27,7 @@ from pathlib import Path
 
 from ..names import FAMILY_LABELS, PRIMARY_MODELS, SHALLOW_WATER_MODELS
 from . import statistics
-from .runs import SETTINGS
+from .runs import REPEATS, SEEDS, SETTINGS
 
 FAMILIES = tuple(FAMILY_LABELS)
 SWEEP = {"probe_ood": "0.85", "probe_ood_cfl_100": "1.0", "probe_ood_cfl_120": "1.2"}
@@ -45,6 +44,8 @@ class SettingTable:
     def __init__(self, rows: list[dict[str, str]]):
         self.rows = {(row["model"], int(row["depth"]), row["split"], int(row["seed"]), int(row["knn"])): row
                      for row in rows}
+        if len(self.rows) != len(rows) or any(int(r["trajectories"]) != 8 for r in rows):
+            raise ValueError("Expected unique settings with eight trajectories each")
 
     def values(self, model: str, depth: int, split: str, metric: str) -> list[float]:
         """The metric for the six settings, always in the order of :data:`SETTINGS`."""
@@ -66,18 +67,23 @@ class Numbers:
         self.rows.append({"key": key, "value": value, "description": description})
 
     def paired(self, prefix: str, reference: list[float], variant: list[float], description: str,
-               difference: bool = True, p_value: bool = False) -> None:
+               difference: bool = True) -> None:
         result = statistics.paired_comparison(reference, variant)
         if difference:
             self.add(f"{prefix}.delta_final_step_mse", result["mean_difference"], f"{description}: mean difference")
         self.add(f"{prefix}.wins", f"{result['wins']}/{result['settings']}", f"{description}: settings won")
         self.add(f"{prefix}.relative_gain", result["mean_relative_gain"], f"{description}: mean relative gain (%)")
-        if p_value:
-            p = statistics.wilcoxon_signed_rank([b - a for a, b in zip(reference, variant)])
-            self.add(f"{prefix}.wilcoxon_p", p, f"{description}: two-sided exact Wilcoxon signed-rank p")
 
 
-def scalar_numbers(numbers: Numbers, table: SettingTable) -> None:
+def per_seed(numbers, prefix, reference, variant):
+    gains = [statistics.relative_reduction(a, b) for a, b in zip(reference, variant)]
+    for seed in SEEDS:
+        values = [g for (s, _), g in zip(SETTINGS, gains) if s == seed]
+        numbers.add(f"{prefix}.seed{seed}.relative_gain", statistics.mean(values),
+                    f"Appendix A.1: mean paired gain over both connectivities, seed {seed} (%)")
+
+
+def scalar_numbers(numbers: Numbers, table: SettingTable, *, include_shuffled: bool = True) -> None:
     final, average = "final_step_mse", "average_rollout_mse"
     probe = [statistics.mean(table.values(model, 4, "probe", final)) for model in PRIMARY_MODELS]
     numbers.add("section5.probe.final_step_mse.min", min(probe), "In-distribution probe: lowest final-step MSE of the six core models")
@@ -93,10 +99,13 @@ def scalar_numbers(numbers: Numbers, table: SettingTable) -> None:
                        table.values(f"{family}_abs_cfl", 4, "probe_ood", final), f"Table 6: {family} + |CFL| vs no CFL")
     level4 = {model for model, depth, split, _, _ in table.rows if depth == 4 and split == "probe_ood"}
     lowest = min(level4, key=lambda model: statistics.mean(table.values(model, 4, "probe_ood", final)))
-    numbers.add("section5_2.lowest_final_step_mse_model", lowest, "Section 5.2: L4 model with the lowest mean final-step MSE")
+    if include_shuffled:
+        numbers.add("section5_2.lowest_final_step_mse_model", lowest, "Section 5.2: L4 model with the lowest mean final-step MSE")
 
     for family in FAMILIES:  # Table 7: matched minus shuffled
         for channel, panel in (("abs_cfl", "a"), ("signed_cfl", "b")):
+            if panel == "a" and not include_shuffled:
+                continue
             shuffled = "shuffled_abs_cfl" if channel == "abs_cfl" else "shuffled_signed_cfl"
             numbers.paired(f"table7{panel}.{family}", table.values(f"{family}_{shuffled}", 4, "probe_ood", final),
                            table.values(f"{family}_{channel}", 4, "probe_ood", final),
@@ -154,21 +163,49 @@ def scalar_numbers(numbers: Numbers, table: SettingTable) -> None:
         table.values(f"{family}_no_cfl", 4, "probe_ood", final), table.values(f"{family}_abs_cfl", 4, "probe_ood", final))]
         for family in FAMILIES}
     for family in ("geometry", "flux"):  # Appendix A.1
+        probe = statistics.paired_comparison(table.values(f"{family}_no_cfl", 4, "probe", final),
+                                             table.values(f"{family}_abs_cfl", 4, "probe", final))
+        numbers.add(f"section5.probe.{family}.relative_gain", probe["mean_relative_gain"],
+                    f"Section 5: {family} at the training snapshot interval (%)")
         differences = [g - r for g, r in zip(gains[family], gains["raw"])]
         numbers.add(f"appendixA1.{family}_minus_raw_gain.mean", statistics.mean(differences),
                     f"Appendix A.1: {family} gain minus raw gain (percentage points)")
         numbers.add(f"appendixA1.{family}_minus_raw_gain.larger", f"{sum(d > 0 for d in differences)}/{len(differences)}",
                     f"Appendix A.1: settings with a larger {family} gain")
-        numbers.add(f"appendixA1.{family}_minus_raw_gain.wilcoxon_p", statistics.wilcoxon_signed_rank(differences),
-                    "Appendix A.1: two-sided exact Wilcoxon signed-rank p")
-    numbers.paired("appendixA1.noise_control", table.values("geometry_noise_control", 4, "probe_ood", final),
-                   table.values("geometry_abs_cfl", 4, "probe_ood", final),
-                   "Appendix A.1: Geometry + |CFL| vs dimension-matched random-noise control", difference=False, p_value=True)
+        for metric in ("overshoot", "undershoot"):
+            model = f"{family}_no_cfl"
+            parent = table.values(model, 4, "probe_ood", metric)
+            conditioned = table.values(f"{family}_abs_cfl", 4, "probe_ood", metric)
+            if family == "geometry":
+                for label, values in ((model, parent), ("geometry_abs_cfl", conditioned)):
+                    numbers.add(f"section5_3.{label}.{metric}", statistics.mean(values),
+                                f"Section 5.3: mean final-step {metric}, {label}")
+            lower = sum(b < a for a, b in zip(parent, conditioned))
+            numbers.add(f"section5_3.{family}.{metric}.wins", f"{lower}/{len(parent)}",
+                        f"Section 5.3: settings with lower {family} {metric}")
+    for k in (4, 6):
+        group = [g for (_, knn), g in zip(SETTINGS, gains["raw"]) if knn == k]
+        numbers.add(f"section5_2.raw.knn{k}.relative_gain", statistics.mean(group),
+                    f"Section 5.2: mean Raw gain on KNN{k} (%); negative denotes increased MSE")
+        numbers.add(f"section5_2.raw.knn{k}.wins", f"{sum(g > 0 for g in group)}/{len(group)}",
+                    f"Section 5.2: settings with lower Raw final-step MSE on KNN{k}")
+    noise = table.values("geometry_noise_control", 4, "probe_ood", final)
+    conditioned = table.values("geometry_abs_cfl", 4, "probe_ood", final)
+    parent = table.values("geometry_no_cfl", 4, "probe_ood", final)
+    numbers.paired("appendixA1.noise_vs_parent", parent, noise,
+                   "Appendix A.1: random-noise control vs no CFL", difference=False)
+    numbers.paired("appendixA1.noise_control", noise, conditioned,
+                   "Appendix A.1: Geometry + |CFL| vs dimension-matched random-noise control", difference=False)
+    per_seed(numbers, "appendixA1.noise_control", noise, conditioned)
 
 
 def training_seed_numbers(numbers: Numbers, rows: list[dict[str, str]]) -> None:
     runs = {(int(row["seed"]), int(row["knn"]), int(row["training_seed"]), row["model"]): float(row["probe_ood_final_step_mse"])
             for row in rows}
+    if len(rows) != len(runs) or runs.keys() != set(REPEATS) or any(
+        int(row["depth"]) != 4 or int(row["probe_ood_trajectories"]) != 8 for row in rows
+    ) or not all(math.isfinite(v) and v >= 0 for v in runs.values()):
+        raise ValueError("Expected a complete, unique matrix of 36 training repeats")
     training_seeds = sorted({key[2] for key in runs})
     pairs = [(runs[s, k, t, "geometry_no_cfl"], runs[s, k, t, "geometry_abs_cfl"]) for s, k in SETTINGS for t in training_seeds]
     numbers.add("appendixA1.training_seeds.paired_wins", f"{sum(b < a for a, b in pairs)}/{len(pairs)}",
@@ -176,7 +213,8 @@ def training_seed_numbers(numbers: Numbers, rows: list[dict[str, str]]) -> None:
     parent = [statistics.mean([runs[s, k, t, "geometry_no_cfl"] for t in training_seeds]) for s, k in SETTINGS]
     variant = [statistics.mean([runs[s, k, t, "geometry_abs_cfl"] for t in training_seeds]) for s, k in SETTINGS]
     numbers.paired("appendixA1.training_seeds", parent, variant,
-                   "Appendix A.1: training-seed repeats averaged within each setting", difference=False, p_value=True)
+                   "Appendix A.1: training-seed repeats averaged within each setting", difference=False)
+    per_seed(numbers, "appendixA1.training_seeds", parent, variant)
 
 
 def shallow_water_numbers(numbers: Numbers, table: SettingTable) -> None:
@@ -279,10 +317,69 @@ def cross_graph_numbers(numbers: Numbers, rows: list[dict[str, str]]) -> None:
         numbers.add(f"tableA2.{condition}.wins", f"{row['final_step_mse_wins']}/{row['settings']}", f"Table A.2: {condition}, wins")
 
 
-def collect_numbers(results: Path) -> list[dict[str, object]]:
+def matched_time_numbers(numbers: Numbers, rows: list[dict]) -> None:
+    """Average MSE over trajectories first, then pair gains within each graph."""
+    endpoints = {"probe_ood": 24, "probe_ood_cfl_120": 17}
+    curves, times = {}, {}
+    for row in rows:
+        s, k, model = int(row["seed"]), int(row["knn"]), row["model"]
+        split, case = row["split"], row["trajectory"]
+        step, mse, dt = int(row["step"]), float(row["mse"]), float(row["dt"])
+        if (row["system"] != "scalar" or (s, k) not in SETTINGS or int(row["depth"]) != 4
+                or model not in PRIMARY_MODELS or split not in endpoints or not 0 <= step <= 30
+                or not math.isfinite(mse) or mse < 0 or not math.isfinite(dt) or dt <= 0):
+            raise ValueError("Invalid stepwise input")
+        time = endpoints[split] * dt
+        if not math.isclose(times.setdefault((s, k, case), time), time, rel_tol=1e-8):
+            raise ValueError("Unpaired physical time")
+        curve = curves.setdefault((s, k, model, split), {}).setdefault(case, {})
+        if step in curve:
+            raise ValueError("Duplicate step in paired rollout")
+        curve[step] = mse
+
+    means = {}
+    for s, k in SETTINGS:
+        names = None
+        for model in PRIMARY_MODELS:
+            for split, step in endpoints.items():
+                cases = curves.get((s, k, model, split), {})
+                if len(cases) != 8 or any(len(c) != 31 for c in cases.values()):
+                    raise ValueError("Incomplete stepwise comparison")
+                if names is not None and cases.keys() != names:
+                    raise ValueError("Unpaired trajectories")
+                names = cases.keys()
+                means[s, k, model, step] = statistics.mean([c[step] for c in cases.values()])
+
+    for family in FAMILIES:
+        prefix = f"appendixA1.equal_time.{family}"
+        gains = {}
+        for step in endpoints.values():
+            gains[step] = [statistics.relative_reduction(means[s, k, family + "_no_cfl", step],
+                                                         means[s, k, family + "_abs_cfl", step])
+                           for s, k in SETTINGS]
+            numbers.add(f"{prefix}.step{step}", statistics.mean(gains[step]),
+                        f"Appendix A.1: {family} relative gain at matched time, step {step} (%)")
+        if family != "raw":
+            larger = sum(b > a for a, b in zip(gains[24], gains[17]))
+            numbers.add(f"{prefix}.larger", f"{larger}/{len(SETTINGS)}",
+                        f"Appendix A.1: larger paired {family} gain at snapshot CFL 1.2")
+
+
+def collect_numbers(results: Path, *, include_shuffled: bool = True) -> list[dict[str, object]]:
     numbers = Numbers()
     scalar_burgers = results / "scalar_burgers"
-    scalar_numbers(numbers, SettingTable(read_csv(scalar_burgers / "setting_metrics.csv")))
+    scalar_numbers(numbers, SettingTable(read_csv(scalar_burgers / "setting_metrics.csv")),
+                   include_shuffled=include_shuffled)
+    steps = scalar_burgers / "stepwise_mse_l4_probe_ood.csv"
+    if steps.exists():
+        matched_time_numbers(numbers, read_csv(steps))
+    audit = results / "data_audit.json"
+    if audit.exists():
+        report = json.loads(audit.read_text(encoding="utf-8"))
+        if not all(report[system]["passed"] for system in ("scalar", "shallow_water")):
+            raise ValueError("Data audit failed")
+        for key in ("distinct_trajectories", "graph_trajectory_pairs"):
+            numbers.add(f"section4_1.{key}", report["scalar"][key], "Section 4.1: " + key.replace("_", " "))
     training = results / "training_seed_robustness" / "run_level.csv"
     if training.exists():
         training_seed_numbers(numbers, read_csv(training))
@@ -310,32 +407,54 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--check", action="store_true", help="compare with results/manuscript_values.csv")
     arguments = parser.parse_args(argv)
     results = Path(arguments.results)
-    rows = collect_numbers(results)
-    reported = {row["key"]: row for row in read_csv(results / "manuscript_values.csv")} if arguments.check else {}
-    failures, noted = [], []
-    missing = [key for key in reported if key not in {row["key"] for row in rows}]
+    write_comparison(results, collect_numbers(results), check=arguments.check)
+
+
+def check_replay(results: Path, *, include_shuffled: bool, include_cross_graph: bool) -> None:
+    """Only compare fresh measurements. Never fill a missing row from the reference tables."""
+    excluded = {"appendixA3.": "hardware-specific timing"}
+    if not include_shuffled:
+        excluded["table7a."] = "shuffled-magnitude weights not supplied"
+        excluded["section5_2.lowest_final_step_mse_model"] = "requires all L4 variants"
+    if not include_cross_graph:
+        excluded["tableA2."] = "cross-graph evaluation skipped by request"
+    rows = collect_numbers(results, include_shuffled=include_shuffled)
+    write_comparison(results, rows, check=True, excluded=excluded)
+
+
+def write_comparison(results: Path, rows: list[dict], *, check: bool, excluded: dict | None = None) -> None:
+    targets = read_csv(results / "manuscript_values.csv") if check else []
+    reported = {row["key"]: row for row in targets}
+    if check and (not reported or len(reported) != len(targets)):
+        raise ValueError("Manuscript targets must be nonempty and unique.")
+    skipped = {k: reason for prefix, reason in (excluded or {}).items() for k in reported if k.startswith(prefix)}
+    failures = []
+    computed = {row["key"] for row in rows}
+    if len(computed) != len(rows) or computed.intersection(skipped):
+        raise ValueError("Unexpected or duplicated replay results")
+    missing = sorted(reported.keys() - computed - skipped.keys())
     for row in rows:
         entry = reported.get(row["key"])
         row["reported"] = entry["reported"] if entry else ""
         row["location"] = entry["location"] if entry else ""
         row["status"] = "" if entry is None else ("match" if agrees(row["value"], entry["reported"]) else "MISMATCH")
-        if row["status"] == "MISMATCH" and entry.get("note"):
-            row["status"] = "differs (see note)"
-            noted.append((row, entry["note"]))
-        elif row["status"] == "MISMATCH":
+        if row["status"] == "MISMATCH":
             failures.append(row)
         if isinstance(row["value"], float):
             row["value"] = f"{row['value']:.10g}"
+    for key, reason in skipped.items():
+        rows.append({"key": key, "reported": reported[key]["reported"], "status": "not replayed",
+                     "location": reported[key]["location"], "description": reason})
     with (results / "paper_numbers.csv").open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=["key", "value", "reported", "status", "location", "description"])
         writer.writeheader()
         writer.writerows(rows)
-    print(f"{len(rows)} numbers -> {results / 'paper_numbers.csv'}")
-    if arguments.check:
+    print(f"{len(computed)} computed quantities -> {results / 'paper_numbers.csv'}")
+    if check:
         matched = sum(row["status"] == "match" for row in rows)
-        print(f"{matched} of {len(reported)} printed values reproduced")
-        for row, note in noted:
-            print(f"DIFFERS, NOTED {row['key']}: recomputed {row['value']}, printed {row['reported']} ({row['location']}). {note}")
+        print(f"{matched} of {len(reported) - len(skipped)} checked targets match at printed precision")
+        if skipped:
+            print(f"{len(skipped)} of {len(reported)} targets not replayed (see paper_numbers.csv)")
         for row in failures:
             print(f"MISMATCH {row['key']}: recomputed {row['value']}, printed {row['reported']} ({row['location']})")
         for key in missing:

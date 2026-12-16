@@ -4,7 +4,8 @@
 #   bash scripts/run_shallow_water_experiments.sh
 #   SEEDS=42 KNNS=4 DEVICE=cpu bash scripts/run_shallow_water_experiments.sh
 #
-# Every step skips work whose output already exists.
+# Completed matching runs are skipped; interrupted training restarts from epoch 1.
+# Use a fresh RUNS directory for different arguments or data.
 set -euo pipefail
 DATA=${DATA:-generated_data/shallow_water}
 RUNS=${RUNS:-runs/shallow_water}
@@ -19,9 +20,9 @@ for seed in $SEEDS; do
     [ -f "$setting/metadata.json" ] || python -m hyperbolic_gnn.shallow_water.data --output-root "$DATA" --seed "$seed" --knn "$knn"
     for model in $MODELS; do
       run="$RUNS/seed$seed/swe_knn$knn/${model}_L4"
-      [ -f "$run/best.pt" ] || python -m hyperbolic_gnn.shallow_water.train --data-dir "$setting" --output-dir "$run" \
+      python -m hyperbolic_gnn.shallow_water.train --skip-complete --data-dir "$setting" --output-dir "$run" \
         --model "$model" --seed "$seed" --device "$DEVICE"
-      [ -f "$run/rollout_ood_cfl_085/summary.json" ] || python -m hyperbolic_gnn.shallow_water.evaluate --data-dir "$setting" \
+      python -m hyperbolic_gnn.shallow_water.evaluate --skip-complete --data-dir "$setting" \
         --checkpoint "$run/best.pt" --device "$DEVICE"
     done
   done

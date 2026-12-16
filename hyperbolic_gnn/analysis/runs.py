@@ -25,6 +25,9 @@ from ..names import public_model_name
 SEEDS = (42, 43, 44)
 KNNS = (4, 6)
 SETTINGS = tuple((seed, knn) for seed in SEEDS for knn in KNNS)
+REPEATS = tuple((seed, knn, training_seed, model)
+                for seed, knn in SETTINGS for training_seed in (101, 202, 303)
+                for model in ("geometry_no_cfl", "geometry_abs_cfl"))
 _FOLDER = re.compile(r"(?P<model>\w+?)_L(?P<depth>\d+)$")
 
 

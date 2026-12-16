@@ -4,20 +4,23 @@ Code, data and results for the paper **“Courant–Friedrichs–Lewy-aware edge
 neural solvers of hyperbolic transport”**
 ([arXiv:2610.33769](https://arxiv.org/abs/2610.33769)).
 
-A graph neural solver that takes a large time step has to know how far information travels
-along each edge in one update. The paper makes this scale explicit as an **edge-local CFL
-number**, CFL<sub>ij</sub> = a<sub>ij</sub> Δt / d<sub>ij</sub>, and asks when a network can use
-it. The answer depends on the edge representation, not on the number of edge features: CFL
-conditioning helps when the edge input exposes the direction and length of the interaction
-that the CFL value measures, and each value stays attached to its own directed edge.
+When does a graph neural solver benefit from an **edge-local CFL number**,
+CFL<sub>ij</sub> = a<sub>ij</sub> Δt / d<sub>ij</sub>? At a snapshot CFL of 0.85,
+the mean reduction in final-step mean squared error (MSE) is larger when edge
+direction and length are represented separately. The CFL value is an input
+feature, not a stability constraint. Larger time steps are relative to training
+(snapshot CFL 0.55).
 
-All models share one encoder–processor–decoder and differ only in the edge input:
+The scalar ablation holds the encoder–processor–decoder architecture fixed and varies the edge input:
 
 | Edge family | Edge input (Table 2) | Effect of + \|CFL\| (scalar Burgers, larger-step evaluation) |
 |---|---|---|
 | Raw-edge | u<sub>i</sub>, u<sub>j</sub>, r<sub>ij</sub>, d<sub>ij</sub> | 2.8 % lower final-step MSE (3/6 settings) |
 | Geometry-organized | u<sub>i</sub>, u<sub>j</sub>, n<sub>ij</sub>, d<sub>ij</sub> | 10.4 % lower (5/6), lowest absolute error |
 | Flux-organized | ū<sub>ij</sub>, δu<sub>ij</sub>, n<sub>ij</sub>, d<sub>ij</sub>, a<sub>ij</sub>, s<sub>ij</sub> | 14.4 % lower (6/6) |
+
+Percentages average paired reductions over three graph seeds and two connectivities.
+For Raw-edge, mean MSE rises by 2.4% at KNN4 and falls by 8.0% at KNN6.
 
 ![Overview](assets/figures/overview.png)
 
@@ -34,6 +37,7 @@ then:
 python -m pip install -e ".[test]"
 python scripts/smoke_test.py          # loads the packaged sample weights and runs 30-step rollouts
 python -m pytest                      # checks the paper's definitions (Table 2, Eqs. 6-17, splits)
+python scripts/verify_checksums.py    # repository manifest: LF-normalized text, byte-exact binaries
 ```
 
 ## Where the paper is in the code
@@ -53,7 +57,7 @@ python -m pytest                      # checks the paper's definitions (Table 2,
 | Evaluation-time \|CFL\| intervention (Section 5.3) | `analysis/intervention.py` |
 | Shallow-water system and wave-family CFL (Appendix A.2, Eqs. A.1–A.3) | `hyperbolic_gnn/shallow_water/` |
 | Solver checks, graph-mean audits, overshoot audit, wall clock, unseen graphs (Appendices A.1–A.4) | `analysis/solver_checks.py`, `graph_mean_audit.py`, `overshoot_audit.py`, `runtime.py`, `cross_graph.py` |
-| Every reported number | `analysis/paper_numbers.py` |
+| Manuscript value checks | `analysis/paper_numbers.py` |
 
 Model names follow the paper (`raw_no_cfl`, `geometry_abs_cfl`, `flux_shuffled_signed_cfl`,
 …). [`docs/NAMING.md`](docs/NAMING.md) lists every model with its edge input and the identifier
@@ -61,33 +65,40 @@ used by the original experiments, which the loaders still accept.
 
 ## Reproduce the paper
 
-**1. Check every reported number against the released tables (seconds).**
+**1. Check the manuscript values against the included results (seconds).**
 
 ```bash
 python -m hyperbolic_gnn.analysis.paper_numbers --check
 ```
 
-This recomputes every table entry and in-text number (288 values) from the setting-level
-tables in `results/`, writes them to `results/paper_numbers.csv`, and compares them with the
-223 values printed in the manuscript (`results/manuscript_values.csv`): 221 agree at the printed
-precision, and the remaining two, the convergence orders of the scalar reference solver, are
-explained in [`results/README.md`](results/README.md), which also says where each table comes from.
+This aggregates the included measurements and checks 246 targets at the precision printed in
+the manuscript. See [results](results/README.md) for the inputs and definitions. This check
+does not run inference. To repeat just the smooth-grid solver checks in Appendices A.1–A.2:
+
+```bash
+python -m hyperbolic_gnn.analysis.solver_checks --output-dir outputs/solver_checks
+```
 
 **2. Re-evaluate the released checkpoints.** Download the
 [release assets](docs/RELEASE_ASSETS.md), then
 
 ```bash
 python scripts/extract_release_assets.py --archive-dir downloads
+python -m hyperbolic_gnn.analysis.data_audit --scalar-data data/scalar_burgers --shallow-water-data data/shallow_water
 python scripts/reproduce_from_release.py --device cuda   # or cpu
 ```
 
-This reruns all larger-step rollouts of the released checkpoints, rebuilds the setting tables,
-Table 10, the intervention, Table A.1 and the appendix audits under `outputs/`, and checks
-them against the manuscript in the same way.
+The replay starts in an empty `outputs/reproduction/` (use `--output` to select a new directory).
+It evaluates 264 scalar checkpoints, 36 independent training repeats and 42 shallow-water
+checkpoints. It also runs the intervention, solver and cross-graph checks and writes
+`results/paper_numbers.csv` beneath that directory. The four v0.2.0 archives support
+230 of the 246 targets. No archived measurements fill gaps: the other 16 are marked
+`not replayed`. Ten require the shuffled-magnitude controls (Table 7(a) and the ranking
+over all L4 variants); six are hardware-specific timings (Appendix A.3).
 
-**3. Rerun everything.** `scripts/run_scalar_experiments.sh` and
+**3. Train from scratch.** `scripts/run_scalar_experiments.sh` and
 `scripts/run_shallow_water_experiments.sh` generate the data, train every model of the
-experiment matrix (Table 3) and evaluate it. Each script skips work that already exists.
+experiment matrix and evaluate it. The scripts check completion before skipping a run.
 Single commands:
 
 ```bash
@@ -110,8 +121,10 @@ Each of the six graph settings (graph seeds 42, 43, 44 × KNN4, KNN6) has 28 tra
 by trajectory: every trajectory has its own initial-condition seed, the evaluation
 trajectories use a larger snapshot CFL (0.85, and 1.0 and 1.2 for Table 11), only the training
 and validation splits are read during training, and no normalization statistics exist.
-`python -m hyperbolic_gnn.analysis.data_audit` checks this on any data tree;
-[`docs/DATA.md`](docs/DATA.md) describes the data and the audit result.
+For scalar Burgers the four primary splits give 144 physical trajectories, each sampled
+on both connectivities (288 graph–trajectory pairs). The [data audit](docs/DATA.md)
+checks split boundaries, reconstructs periodic KNN connectivity and verifies that the
+snapshot-CFL sweep uses the same eight initial states per setting.
 
 ## Repository map
 

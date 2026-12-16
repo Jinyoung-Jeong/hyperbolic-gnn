@@ -1,4 +1,4 @@
-"""Verify the files listed in the repository's SHA-256 manifest (MANIFEST.sha256).
+"""Verify the repository manifest (text with LF line endings, binary files byte for byte).
 
     python scripts/verify_checksums.py            # check
     python scripts/verify_checksums.py --update   # rewrite the manifest for the tracked files
@@ -16,6 +16,11 @@ MANIFEST = ROOT / "MANIFEST.sha256"
 
 
 def sha256(path: Path) -> str:
+    # Windows Git checkouts can replace LF by CRLF. Never normalize weights, data or media.
+    if path.suffix in {".py", ".sh", ".toml", ".md", ".json", ".txt", ".cff", ".csv"} or path.name in {
+        ".gitattributes", ".gitignore", "LICENSE"
+    }:
+        return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
     digest = hashlib.sha256()
     with path.open("rb") as handle:
         for block in iter(lambda: handle.read(1 << 20), b""):
@@ -28,9 +33,10 @@ def main() -> None:
     parser.add_argument("--update", action="store_true", help="list every file tracked by git (needs git)")
     arguments = parser.parse_args()
     if arguments.update:
-        tracked = subprocess.run(["git", "ls-files"], cwd=ROOT, check=True, capture_output=True, text=True).stdout.split()
+        tracked = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, check=True,
+                                 capture_output=True).stdout.decode("utf-8").rstrip("\0").split("\0")
         lines = [f"{sha256(ROOT / name)}  {name}\n" for name in sorted(tracked) if name != MANIFEST.name]
-        MANIFEST.write_text("".join(lines), encoding="utf-8")
+        MANIFEST.write_text("".join(lines), encoding="utf-8", newline="\n")
         print(f"Wrote {len(lines)} entries to {MANIFEST.name}")
         return
     checked = 0

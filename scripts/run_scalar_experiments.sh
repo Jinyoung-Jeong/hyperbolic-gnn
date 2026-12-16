@@ -4,8 +4,8 @@
 #   bash scripts/run_scalar_experiments.sh            # all six settings, all depths
 #   SEEDS=42 KNNS=4 DEVICE=cpu bash scripts/run_scalar_experiments.sh
 #
-# Every step skips work whose output already exists, so the script can be rerun
-# after an interruption. Each training run is independent; on a cluster, split
+# Completed matching runs are skipped; interrupted training restarts from epoch 1.
+# Use a fresh RUNS directory for different arguments or data. On a cluster, split
 # the loops into jobs. Training a model takes minutes on one GPU.
 set -euo pipefail
 DATA=${DATA:-generated_data}
@@ -24,17 +24,17 @@ for seed in $SEEDS; do
     [ -f "$setting/metadata.json" ] || python -m hyperbolic_gnn.generate_data --output-root "$setting" --seed "$seed" --knn "$knn"
     # Snapshot-CFL sweep (Table 11): the same eight evaluation initial states at snapshot CFL 1.0 and 1.2.
     for cfl in 100 120; do
-      [ -d "$setting/probe_ood_cfl_$cfl" ] || python -m hyperbolic_gnn.generate_data --output-root "$setting" --seed "$seed" \
+      [ -f "$setting/metadata_probe_ood_cfl_$cfl.json" ] || python -m hyperbolic_gnn.generate_data --output-root "$setting" --seed "$seed" \
         --knn "$knn" --splits probe_ood --evaluation-snapshot-cfl "${cfl:0:1}.${cfl:1:1}" --evaluation-split-name "probe_ood_cfl_$cfl"
     done
     for depth in $DEPTHS; do
       for model in $(models_at "$depth"); do
         run="$RUNS/seed$seed/scalar_knn$knn/${model}_L$depth"
-        [ -f "$run/best.pt" ] || python -m hyperbolic_gnn.train --data-dir "$setting" --output-dir "$run" --model "$model" \
+        python -m hyperbolic_gnn.train --skip-complete --data-dir "$setting" --output-dir "$run" --model "$model" \
           --message-passing-steps "$depth" --seed "$seed" --device "$DEVICE"
         splits="probe,probe_ood"
         if [ "$depth" = 4 ] && [[ " $(main_models) " == *" $model "* ]]; then splits="$splits,probe_ood_cfl_100,probe_ood_cfl_120"; fi
-        [ -f "$run/rollout_probe_ood/summary.json" ] || python -m hyperbolic_gnn.evaluate --data-dir "$setting" --splits "$splits" \
+        python -m hyperbolic_gnn.evaluate --skip-complete --data-dir "$setting" --splits "$splits" \
           --checkpoint "$run/best.pt" --device "$DEVICE"
       done
     done

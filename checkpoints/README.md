@@ -7,7 +7,8 @@
 * `shallow_water_geometry_abs_cfl_seed43_knn6.pt` (shallow water, graph seed 43, KNN6).
 
 They are in the release format: trained weights, training settings under the paper's model
-name, and provenance (see [`docs/RELEASE_ASSETS.md`](../docs/RELEASE_ASSETS.md)). All trained
-models are release assets
+name, and provenance (see [`docs/RELEASE_ASSETS.md`](../docs/RELEASE_ASSETS.md)). The other
+distributed checkpoints are release assets
 ([`docs/RELEASE_ASSETS.md`](../docs/RELEASE_ASSETS.md)), extracted into
-`checkpoints/scalar_burgers/` and `checkpoints/shallow_water/`.
+`checkpoints/scalar_burgers/`, `checkpoints/training_seed_robustness/` and
+`checkpoints/shallow_water/`.
