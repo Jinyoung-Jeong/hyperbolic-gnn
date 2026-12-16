@@ -20,6 +20,15 @@ trajectory in the [shallow-water](../results/shallow_water/trajectory_metrics.cs
 (`probe_ood`) results. The shallow-water maps show depth, but the MSE includes
 depth and both momentum components.
 
+Each example uses fixed field and error scales across both models and all
+31 states. The triangular tip on the error color scale marks the 99.5th percentile
+of absolute nodal errors pooled over both models and all states (0.508 for
+scalar u and 0.561 for water depth h, rounded). Larger errors share the top
+color. The MSE curves use the original values without clipping.
+
+The maps interpolate colors between graph nodes. The GIFs and 1080p videos
+show the same 31 states without interpolation between time steps.
+
 ## Figures and videos
 
 - `figures/overview.png`: project overview image.
@@ -27,5 +36,5 @@ depth and both momentum components.
   in final-step MSE for one graph setting, computed from the
   [setting means](../results/scalar_burgers/setting_metrics.csv). Bars average
   the six reductions within each edge family.
-- `videos/scalar_burgers_rollout.mp4`: scalar Burgers rollout comparison.
-- `videos/shallow_water_rollout.mp4`: shock-dominated shallow-water rollout comparison.
+- [Scalar Burgers (MP4)](videos/scalar_burgers_rollout.mp4): scalar field, absolute errors and MSE.
+- [Shallow water (MP4)](videos/shallow_water_rollout.mp4): water depth, absolute depth errors and three-component MSE.
