@@ -100,7 +100,11 @@ def rollout(model, reference: np.ndarray, positions: np.ndarray, edge_index: np.
 
 
 def summarize(case_rows: list[dict]) -> tuple[list[dict], list[dict], list[dict]]:
-    """Setting means, paired comparisons and the Table A.2 summary from trajectory-level rows."""
+    """Compute Table A.2 without dropping settings with zero baseline metrics.
+
+    A zero baseline leaves the percentage and its paired mean undefined,
+    even when both models have zero excursion. The absolute values stay valid.
+    """
     def value(row: dict, key: str) -> float:
         return float(row[key]) if row[key] not in ("", None) else math.nan
 
@@ -119,7 +123,9 @@ def summarize(case_rows: list[dict]) -> tuple[list[dict], list[dict], list[dict]
             parent, variant = index[seed, knn, condition, "geometry_no_cfl"], index[seed, knn, condition, "geometry_abs_cfl"]
             paired.append({"data_seed": seed, "knn": knn, "condition": condition, "nodes": parent["nodes"],
                            **{f"{prefix}_{key}": row[key] for key in METRICS for prefix, row in (("no_cfl", parent), ("abs_cfl", variant))},
-                           **{f"{key}_reduction_percent": statistics.relative_reduction(parent[key], variant[key]) for key in METRICS}})
+                           **{f"{key}_reduction_percent": (
+                               math.nan if parent[key] == 0 else statistics.relative_reduction(parent[key], variant[key])
+                           ) for key in METRICS}})
     summary = []
     for condition in conditions:
         rows = [row for row in paired if row["condition"] == condition]

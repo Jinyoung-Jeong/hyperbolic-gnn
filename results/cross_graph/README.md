@@ -28,8 +28,13 @@ use a separate output directory. This produces all four CSV files.
 python -m hyperbolic_gnn.analysis.cross_graph evaluate --checkpoint-root checkpoints/scalar_burgers --data-root data/scalar_burgers --output-dir outputs/cross_graph_eval
 ```
 
-The graph seeds, node counts, and rollout horizon are in `configs/cross_graph.json`.
+For a quick check, replace `--output-dir outputs/cross_graph_eval` with
+`--output-dir outputs/cross_graph_smoke --smoke`. This runs both models on
+one trajectory and four graphs (eight rollouts), not the full Table A.2 evaluation.
+The full protocol is in [configs/cross_graph.json](../../configs/cross_graph.json).
 
-Relative gains are computed within each setting before averaging. The two
+Relative gains are computed within each setting before averaging. If a no-CFL
+metric is zero, its percentage reduction and the corresponding mean are
+undefined (`nan`). Absolute measurements and other metrics are retained. The two
 KNN choices share a data seed; graph sizes and individual trajectories are
 not additional independent training runs.
