@@ -31,14 +31,16 @@ The six core models are `raw_no_cfl`, `raw_abs_cfl`, `geometry_no_cfl`, `geometr
 
 ## Shallow-water models (Appendix A.2, Table A.1)
 
+The table uses the paper's notation `q` for the state vector `[h, hu, hv]` (Eq. A.2), denoted by `U` in the code.
+
 | Code name | Paper label | Edge input | Edge dim. | Original identifier |
 |---|---|---|---|---|
-| `raw_no_cfl` | Raw-edge (no CFL) | U_i, U_j, r_ij, d_ij | 9 | `field_only` |
-| `raw_abs_cfl` | Raw-edge + \|CFL\| | U_i, U_j, r_ij, d_ij, \|CFL_ij\| for the three wave families (Eq. A.3) | 12 | `field_abscfl` |
-| `geometry_no_cfl` | Geometry-organized (no CFL) | U_i, U_j, n_ij, d_ij | 9 | `geo_edge` |
-| `geometry_abs_cfl` | Geometry-organized + \|CFL\| | U_i, U_j, n_ij, d_ij, \|CFL_ij\| for the three wave families (Eq. A.3) | 12 | `geo_abscfl` |
-| `flux_no_cfl` | Flux-organized (no CFL) | Ubar_ij, dU_ij, n_ij, d_ij, u_n, c | 11 | `flux_diag` |
-| `flux_abs_cfl` | Flux-organized + \|CFL\| | Ubar_ij, dU_ij, n_ij, d_ij, u_n, c, \|CFL_ij\| for the three wave families (Eq. A.3) | 14 | `flux_abscfl` |
+| `raw_no_cfl` | Raw-edge (no CFL) | q_i, q_j, r_ij, d_ij | 9 | `field_only` |
+| `raw_abs_cfl` | Raw-edge + \|CFL\| | q_i, q_j, r_ij, d_ij, \|CFL_ij\| for the three wave families (Eq. A.3) | 12 | `field_abscfl` |
+| `geometry_no_cfl` | Geometry-organized (no CFL) | q_i, q_j, n_ij, d_ij | 9 | `geo_edge` |
+| `geometry_abs_cfl` | Geometry-organized + \|CFL\| | q_i, q_j, n_ij, d_ij, \|CFL_ij\| for the three wave families (Eq. A.3) | 12 | `geo_abscfl` |
+| `flux_no_cfl` | Flux-organized (no CFL) | qbar_ij, dq_ij, n_ij, d_ij, u_n, c | 11 | `flux_diag` |
+| `flux_abs_cfl` | Flux-organized + \|CFL\| | qbar_ij, dq_ij, n_ij, d_ij, u_n, c, \|CFL_ij\| for the three wave families (Eq. A.3) | 14 | `flux_abscfl` |
 | `mgn_style` | Matched MeshGraphNet-style baseline | r_ij, d_ij | 3 | `mgn_style` |
 
 Node input: h, hu, hv, log dt.

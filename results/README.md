@@ -36,7 +36,7 @@ trajectories, and the paper's mean ± std, wins and relative gains are taken ove
 | `shallow_water/graph_mean_audit*`, `overshoot_audit.json` | Appendix A.2 | graph-mass drift and positivity; nodewise location of depth excursions |
 | `solver_checks/solver_checks.json` | Appendices A.1–A.2 | nested-grid convergence, conservation and positivity of the reference solvers |
 | `runtime/runtime.json` | Appendix A.3 | the wall-clock measurement reported in the paper |
-| `cross_graph/` | Appendix A.4, Table A.2 | 384 rollouts of the frozen Geometry models on unseen graphs, and their summaries |
+| `cross_graph/` | Appendix A.4, Table A.2 | 384 rollouts of the frozen Geometry models (96 on the original graphs and 288 on unseen graphs) and their summaries |
 | `data_audit.json` | | split, seed and graph checks of the released data (see `docs/DATA.md`) |
 
 ## How the tables were produced

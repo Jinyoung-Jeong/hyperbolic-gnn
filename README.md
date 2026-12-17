@@ -86,11 +86,11 @@ PyTorch 2.10 with CUDA 12.8.
 | Governing law, reference solver, snapshot CFL (Section 2.1–2.2, Eqs. 1–5) | `hyperbolic_gnn/generate_data.py`, `hyperbolic_gnn/weno.py` |
 | Periodic point cloud and symmetrized KNN graph (Section 2.3, Eq. 6) | `generate_data.jittered_point_cloud`, `generate_data.periodic_knn` |
 | Edge-local quantities and CFL (Eqs. 6–9) | `model.edge_transport` |
-| Edge families and CFL channels, shuffled and noise controls (Table 2, Eq. 10) | `model.edge_features` |
+| Edge families and CFL channels (Table 2), shuffled controls (Eq. 10), and random-noise control (Section 3.1) | `model.edge_features` |
 | Node input and update (Eqs. 11–12) | `model.EdgeLocalCFLGNN` |
 | Shared encoder–processor–decoder (Section 3.2) | `hyperbolic_gnn/nn.py` |
 | Training, checkpoint selection, rollout (Section 4.1) | `hyperbolic_gnn/workflow.py`, `train.py`, `evaluate.py` |
-| Metrics: final-step and average MSE, shock region, overshoot and undershoot, flagged rollouts (Eqs. 13–17) | `hyperbolic_gnn/metrics.py` |
+| Final-step and average MSE, shock region, overshoot and undershoot (Eqs. 13–17); flagged rollouts (Table A.1 note) | `hyperbolic_gnn/metrics.py` |
 | Paired comparisons and statistics (Section 4, Appendix A.1) | `hyperbolic_gnn/analysis/statistics.py` |
 | Transport-stratified analysis (Table 10) | `analysis/transport_stratified.py` |
 | Evaluation-time \|CFL\| intervention (Section 5.3) | `analysis/intervention.py` |
