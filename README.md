@@ -69,6 +69,10 @@ Rollout animations: [scalar Burgers](assets/videos/scalar_burgers_rollout.mp4),
 From the repository root, use Python 3.10+ and PyTorch 2.5+. The sample checkpoints
 and trajectories are included. No GPU or release download is needed for these commands.
 
+**Security:** Use a PyTorch release with the latest security patches. Load checkpoints
+and data only from trusted sources, even with `weights_only=True`. For release downloads,
+[verify the SHA-256 checksums](docs/RELEASE_ASSETS.md) before use.
+
 ```bash
 python -m pip install -e ".[test]"
 python scripts/smoke_test.py                             # one 30-step rollout per system
